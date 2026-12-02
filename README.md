@@ -8,11 +8,25 @@
 |---|---|
 | 直接用 exe | 執行 `dist\Warframe Tools 1.0.0.exe`（免安裝，可複製到別台電腦） |
 | 網頁（本機） | `npm run web` → http://localhost:5173 |
-| 網頁（上線） | 把 `web/` 資料夾丟到任何靜態空間（GitHub Pages、Netlify…） |
+| 網頁（上線） | 見下方「部署到 Netlify」；或把 `web/` 資料夾丟到任何靜態空間（GitHub Pages…） |
 | 開發時跑 Electron | `npm start` |
 | 重新打包 exe | `npm run dist` |
 
 第一次 `npm install` 後若沒有 `node_modules/electron/dist`，再跑一次 `node node_modules/electron/install.js`。
+
+## 部署到 Netlify
+
+兩種方式擇一，網站內容完全一樣。
+
+**A. 連動 GitHub 自動部署（推薦）**：之後每次 push 到 `main` 就會自動更新網站，開 PR 時還會產生預覽網址。
+
+1. 登入 [Netlify](https://app.netlify.com/) → **Add new project** → **Import an existing project** → 選 GitHub，授權後選這個 repo。
+2. 設定頁的欄位全部留空即可（Branch 用 `main`），設定會從根目錄的 `netlify.toml` 讀取：發布 `web/`，不執行建置、不跑 `npm install`。
+3. 按 **Deploy**。完成後可在 **Project configuration → Change project name** 改網址名稱。
+
+**B. 手動上傳**：在 Netlify 的 **Deploys** 頁面把整個 `web/` 資料夾拖進去。更新網站時再拖一次。
+
+兩種方式 `web/_headers` 的回應標頭設定都會生效。
 
 ## 功能
 
