@@ -1,0 +1,31 @@
+{
+  "name": "warframe-tools",
+  "version": "1.0.0",
+  "description": "Warframe 夜靈時鐘 + 遺物查詢（網頁 / Windows exe 共用同一份程式）",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "node serve.js",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.local.warframe-tools",
+    "productName": "Warframe Tools",
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^44.5.1",
+    "electron-builder": "^26.15.3"
+  }
+}

@@ -1,0 +1,13 @@
+# Netlify 會讀這個檔案來設定回應標頭（不會被當成網頁檔案公開）。
+# 拖整個 web 資料夾上傳時會一起帶上去。
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+# service worker 和 manifest 一定要每次都檢查最新版，更新網站後使用者才拿得到新的
+/sw.js
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache

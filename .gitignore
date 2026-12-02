@@ -1,0 +1,9 @@
+node_modules/
+dist/
+npm-install.log
+
+# 本機的審閱草稿與個人設定，不推到 GitHub
+translations-review.md
+research-review.md
+weapons-zh-tc.md
+.claude/settings.local.json
