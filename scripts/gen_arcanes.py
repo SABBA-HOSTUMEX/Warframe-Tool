@@ -90,7 +90,7 @@ def main():
     print('下載 WFCD Arcanes.json…', file=sys.stderr)
     wfcd = json.loads(get(WFCD))
 
-    rows, missing, skipped = [], [], []
+    rows, missing, skipped, internal = [], [], [], []
     for a in wfcd:
         u = a['uniqueName']
         if unreleased(a):
@@ -98,6 +98,11 @@ def main():
             continue
         if u not in en or u not in tc:
             missing.append(a['name'])
+            continue
+        if en[u].get('excludeFromCodex') or not en[u].get('levelStats'):
+            # 遊戲內部的輔助物件（例如 Arcane Steadfast 的 …Ability1Listener ～ 4Listener），
+            # 跟本體同名、沒有效果數值，官方也標成不列入圖鑑；不是另一個賦能
+            internal.append(a['name'] + '（' + u.rsplit('/', 1)[-1] + '）')
             continue
         cat = CATEGORY.get(a.get('type'))
         if cat is None:
@@ -124,6 +129,12 @@ def main():
         '})(window);\n',
         encoding='utf-8', newline='\n')
     print('寫入 %s：%d 個賦能' % (OUT, len(rows)), file=sys.stderr)
+    if internal:
+        print('內部輔助物件、已略過：' + ', '.join(internal), file=sys.stderr)
+    names = [r[0] for r in rows]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        raise SystemExit('有重複的賦能名稱，請檢查：' + ', '.join(dup))
     if skipped:
         print('未推出、已略過：' + ', '.join(skipped), file=sys.stderr)
     if missing:
