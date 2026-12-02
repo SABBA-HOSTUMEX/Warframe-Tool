@@ -256,6 +256,30 @@ li.vaulted .rar { opacity: .5; }
 
 .empty { color: var(--muted); padding: 24px 4px; }
 
+/* ── 巫妖武器 ── */
+.lich-bar { margin-top: 0; align-items: center; justify-content: space-between; }
+.lich-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; }
+.lich-group .empty { padding: 4px 2px 8px; }
+.lich-row {
+  --c: var(--ok);
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lich-row:hover { background: var(--panel-2); }
+.lich-row:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lich-row input { accent-color: var(--c); width: 18px; height: 18px; margin: 0; }
+.lich-row.on { background: color-mix(in srgb, var(--c) 10%, var(--panel)); border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+.lich-row.on .lich-name { color: var(--muted); }
+.lich-name small { display: block; color: var(--muted); font-size: 12px; }
+.lich-cat { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
 @media (max-width: 640px) {
   main { padding: 12px 14px 32px; }
   .phase-row { grid-template-columns: 22px 44px 1fr auto; gap: 8px; padding: 10px; }
