@@ -279,6 +279,40 @@ li.vaulted .rar { opacity: .5; }
 .lich-row.on .lich-name { color: var(--muted); }
 .lich-name small { display: block; color: var(--muted); font-size: 12px; }
 .lich-cat { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lich-sub { font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 2px 6px; }
+.lich-note { margin: 0 2px 4px; }
+
+/* 屬性顏色 */
+.el-impact { --e: #9fb3c8; }
+.el-heat { --e: #ff8a4c; }
+.el-cold { --e: #7fd3ff; }
+.el-elec { --e: #b48cff; }
+.el-toxin { --e: #7ddc5a; }
+.el-mag { --e: #5aa9ff; }
+.el-rad { --e: #f2d64b; }
+.el-tag { color: var(--e); border: 1px solid color-mix(in srgb, var(--e) 55%, var(--line)); border-radius: 999px; padding: 0 8px; }
+
+/* 下一隻用什麼戰甲生？ */
+.plan { margin-top: 14px; }
+.plan h2 { font-size: 15px; margin: 0 0 2px; }
+.plan > .muted { margin: 0 0 10px; }
+.plan-grid { display: grid; gap: 4px; }
+.plan-row {
+  display: grid;
+  grid-template-columns: 56px repeat(var(--cols), 72px) 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.plan-head { color: var(--muted); font-size: 12px; padding-top: 0; padding-bottom: 0; }
+.plan-row.need { background: color-mix(in srgb, var(--e) 10%, var(--panel-2)); }
+.plan-row .el-name { color: var(--e); font-weight: 600; }
+.plan-row .have { color: var(--muted); }
+.plan-row .miss { color: var(--e); font-weight: 600; }
+.plan-row .frames { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.plan-row.need .frames { color: var(--text); }
 
 @media (max-width: 640px) {
   main { padding: 12px 14px 32px; }
@@ -288,4 +322,7 @@ li.vaulted .rar { opacity: .5; }
   .src li { grid-template-columns: 34px 84px 60px 1fr; }
   .tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .tiles.relic { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .plan-row { grid-template-columns: 44px repeat(var(--cols), 60px); gap: 6px 8px; }
+  .plan-row .frames { grid-column: 1 / -1; }
+  .plan-head span:last-child { display: none; }
 }

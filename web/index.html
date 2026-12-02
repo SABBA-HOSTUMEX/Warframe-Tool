@@ -20,7 +20,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabBtnCetus" aria-controls="tabCetus" aria-selected="true">夜靈時鐘</button>
       <button class="tab" role="tab" id="tabBtnRelics" aria-controls="tabRelics" aria-selected="false">遺物查詢</button>
-      <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖武器</button>
+      <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖</button>
     </nav>
     <div class="top-search" id="topSearch" hidden>
       <input type="search" id="q" placeholder="輸入中文或英文名稱，例如 Mag、螺釘步槍、古紀 A1" autocomplete="off" aria-label="搜尋">
@@ -123,14 +123,14 @@
       <div id="results" aria-live="polite"></div>
     </section>
 
-    <!-- ───── 巫妖武器 ───── -->
+    <!-- ───── 巫妖（武器與幻紋） ───── -->
     <section id="tabLich" class="panel" role="tabpanel" hidden>
       <div class="card settings lich-bar">
-        <label class="check"><input type="checkbox" id="lichOnlyMissing"> 只顯示未達 60%</label>
+        <label class="check"><input type="checkbox" id="lichOnlyMissing"> 只顯示還沒有的</label>
         <span class="muted" id="lichTotal"></span>
       </div>
       <div id="lichGroups"></div>
-      <p class="hint">勾選已經有 60% 加成的武器，沒勾的就是還要刷的。紀錄只存在這個瀏覽器（網頁版與 exe 分開，不會跨裝置同步）。</p>
+      <p class="hint">勾選已經有 60% 加成的武器與已擁有的幻紋，沒勾的就是還要刷的。紀錄只存在這個瀏覽器（網頁版與 exe 分開，不會跨裝置同步）。</p>
     </section>
   </main>
 
