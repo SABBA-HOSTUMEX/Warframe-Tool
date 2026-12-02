@@ -149,6 +149,55 @@
     'Captain Vor': 'Vor 上尉',
     'Janus Captain Vor': 'Janus Vor 上尉',
     'Antivirus Bounty': '防毒賞金',
+
+    /* 賦能的取得來源。官方 PublicExport 沒有敵人、集團階級的譯名，以下是從同名物品的官方譯名推得：
+     * 夜靈＝「夜靈兆力使可動式模型」等、夜羽階級＝「夜羽微塵紋章」等（Vox Solaris 的 Instrument 是「密探」，
+     * 跟夜羽的「器械」不同，所以整串比對、不放進共用的 RANK）、追隨者＝「焦慮搖頭娃娃」等、
+     * 老朋友／情同手足＝集團紋章、虛空天使＝浮印、H-09 ＝「H-09 尖端砲塔船標」「M-09 惡沸患戰車…」。
+     * 官方物品說明：深度／時空探研、墮落淵獄、衰變庫、爬升（Ascension）、戰雄（Thrax）、貪婪（Ravenous）、地窟。
+     * 官方繁中更新日誌（warframe.com/zh-hant/patch-notes/pc/40-0-0、41-0-0，與英文版逐項對照）：
+     * Mocking Whispers＝譏刺低語、The Fragmented＝碎語霸主、Scaldra＝清剿隊、Infernum＝獄層。
+     * 仍查不到官方譯名的詞（Centurion、Legatus、Scathing、Screamer、Suzerain、Static）保留英文。 */
+    'Eidolon Teralyst': '夜靈兆力使',
+    'Eidolon Teralyst (Capture)': '夜靈兆力使（捕獲）',
+    'Eidolon Gantulyst': '夜靈巨力使',
+    'Eidolon Gantulyst (Capture)': '夜靈巨力使（捕獲）',
+    'Eidolon Hydrolyst': '夜靈水力使',
+    'Eidolon Hydrolyst (Capture)': '夜靈水力使（捕獲）',
+    'The Quills, Mote': '夜羽，微塵',
+    'The Quills, Observer': '夜羽，觀察者',
+    'The Quills, Adherent': '夜羽，信徒',
+    'The Quills, Instrument': '夜羽，器械',
+    'The Quills, Architect': '夜羽，構築師',
+    'Solaris United (Rude Zuud), Old Mate': '索拉里斯聯盟（Rude Zuud），老朋友',
+    'Ostron (Hok), Kin': 'Ostron（Hok），情同手足',
+    'Angst (Level 0 - 100)': '追隨者 焦慮（等級 0 - 100）',
+    'Malice (Level 0 - 100)': '追隨者 怨恨（等級 0 - 100）',
+    'Mania (Level 0 - 100)': '追隨者 躁狂（等級 0 - 100）',
+    'Misery (Level 0 - 100)': '追隨者 苦難（等級 0 - 100）',
+    'Torment (Level 0 - 100)': '追隨者 折磨（等級 0 - 100）',
+    'Violence (Level 0 - 100)': '追隨者 暴力（等級 0 - 100）',
+    'Void Angel': '虛空天使',
+    'Ravenous Void Angel': '貪婪虛空天使',
+    'Thrax Centurion': '戰雄 Centurion',
+    'Thrax Legatus': '戰雄 Legatus',
+    'Mocking Whisper': '譏刺低語',
+    'Scathing Whisper': 'Scathing 低語',
+    'The Fragmented Suzerain': '碎語霸主（Suzerain 型態）',
+    'Deep Archimedea Silver Rewards': '深度探研獎勵（銀）',
+    'Deep Archimedea Gold Rewards': '深度探研獎勵（金）',
+    'Deep Archimedea Legendary Rewards': '深度探研獎勵（傳說）',
+    'Temporal Archimedea Silver Rewards': '時空探研獎勵（銀）',
+    'Temporal Archimedea Gold Rewards': '時空探研獎勵（金）',
+    'Temporal Archimedea Legendary Rewards': '時空探研獎勵（傳說）',
+    'The Descendia: Infernum 20 Triple Arcane Rewards': '墮落淵獄：第 20 獄層三重賦能獎勵',
+    'Entrati Netracell Coffer (Level 0 - 100)': '源拓氏衰變庫保險箱（等級 0 - 100）',
+    'Duviri Static Undercroft Portal': '渡域 Static 地窟傳送門',
+    'H-09 Apex': 'H-09 尖端',
+    'H-09 Efervon Tank': 'H-09 惡沸患戰車',
+    'Scaldra Screamer': '清剿隊 Screamer',
+    'Sister Of Parvos (Ascension Mode)': 'Parvos 的姊妹（爬升模式）',
+    'Sister Of Parvos (Ascension Mode Steel Path)': 'Parvos 的姊妹（爬升模式，鋼韌之道）',
   };
 
   // 集團與階級

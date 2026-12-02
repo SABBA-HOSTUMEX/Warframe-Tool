@@ -22,8 +22,10 @@
     [$('tabBtnCetus'), $('tabCetus')],
     [$('tabBtnRelics'), $('tabRelics')],
     [$('tabBtnLich'), $('tabLich')],
+    [$('tabBtnArcanes'), $('tabArcanes')],
   ];
   let lichMounted = false;
+  let arcanesMounted = false;
   function selectTab(idx) {
     tabs.forEach(([btn, panel], i) => {
       btn.setAttribute('aria-selected', String(i === idx));
@@ -35,6 +37,10 @@
     if (idx === 2 && !lichMounted) {
       lichMounted = true;
       WFLich.mount($('lichGroups'), $('lichOnlyMissing'), $('lichTotal'));
+    }
+    if (idx === 3 && !arcanesMounted) {
+      arcanesMounted = true;
+      WFArcanesTab.mount($('arcGroups'), { q: $('arcQ'), onlyMissing: $('arcOnlyMissing'), cats: $('arcCats'), total: $('arcTotal') });
     }
   }
   tabs.forEach(([btn], i) => btn.addEventListener('click', () => selectTab(i)));
