@@ -1,4 +1,4 @@
-/* 巫妖武器：列出赤毒（Kuva）／教條（Tenet）／Coda 武器，讓使用者勾選哪些已經有 60% 加成，用來決定下一隻巫妖要刷哪把。
+/* 巫妖武器：列出赤毒（Kuva）／教條（Tenet）／勾瘩（Coda）武器，讓使用者勾選哪些已經有 60% 加成，用來決定下一隻巫妖要刷哪把。
  * 勾選狀態存在 localStorage（只存在這個瀏覽器）。
  *
  * 清單是手動維護的（從 api.warframestat.us/weapons 篩出名稱以 Kuva / Tenet / Coda 開頭的武器）。
@@ -33,7 +33,7 @@
       ],
     },
     {
-      id: 'coda', zh: '', en: 'Coda',
+      id: 'coda', zh: '勾瘩', en: 'Coda',
       weapons: [
         ['Coda Bassocyst', 'P'], ['Coda Bubonico', 'P'], ['Coda Catabolyst', 'S'], ['Coda Caustacyst', 'M'],
         ['Coda Hema', 'P'], ['Coda Hirudo', 'M'], ['Coda Mire', 'M'], ['Coda Motovore', 'M'],
