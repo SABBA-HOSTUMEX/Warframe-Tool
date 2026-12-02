@@ -1,0 +1,8 @@
+# Netlify 部署設定（用 Git 連動自動部署時才會讀；手動拖 web/ 上傳不受影響）
+#
+# 網站是純靜態檔案，沒有建置步驟，直接發布 web/。
+# base 設成 web/ 是為了讓 Netlify 不在根目錄跑 npm install——
+# 根目錄的 package.json 只有 Electron（打包 exe 用），網頁不需要，裝了只會拖慢部署。
+[build]
+  base = "web"
+  publish = "."

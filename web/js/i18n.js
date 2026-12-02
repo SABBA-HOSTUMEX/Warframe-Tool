@@ -297,8 +297,26 @@
 
   const refine = (state) => REFINE[state] || state;
 
+  /* names.js 還沒收錄的官方譯名（取自官方 PublicExport ExportWeapons_tc.json，以 uniqueName 對齊）。
+   * 之後重新產生 names.js 時若已收錄，這裡可以刪掉。 */
+  const EXTRA = {
+    'Coda Bassocyst': '勾瘩 孢索肢囊',
+    'Coda Bubonico': '勾瘩 疫囊毒砲',
+    'Coda Catabolyst': '勾瘩 異化者',
+    'Coda Caustacyst': '勾瘩 灼蝕變體鐮',
+    'Coda Hema': '勾瘩 血肢',
+    'Coda Hirudo': '勾瘩 螞蟥',
+    'Coda Mire': '勾瘩 米爾',
+    'Coda Motovore': '勾瘩 鋸獸',
+    'Coda Pathocyst': '勾瘩 病囊飛刃',
+    'Coda Pox': '勾瘩 膿痘',
+    'Coda Sporothrix': '勾瘩 毒孢步槍',
+    'Coda Synapse': '勾瘩 突觸生化槍',
+    'Coda Tysis': '勾瘩 啐沫者',
+  };
+
   /** 戰甲／武器／素材／Prime 部件全名 → 官方繁中名；沒有就回英文 */
-  const name = (en) => W.n[en] || PART[en] || en;
+  const name = (en) => W.n[en] || EXTRA[en] || PART[en] || en;
 
   /** 部件標籤（原版武器／戰甲的藍圖部件） */
   const part = (label) => PART[label] || W.n[label] || label;

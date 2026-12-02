@@ -8,11 +8,25 @@
 |---|---|
 | 直接用 exe | 執行 `dist\Warframe Tools 1.0.0.exe`（免安裝，可複製到別台電腦） |
 | 網頁（本機） | `npm run web` → http://localhost:5173 |
-| 網頁（上線） | 把 `web/` 資料夾丟到任何靜態空間（GitHub Pages、Netlify…） |
+| 網頁（上線） | 見下方「部署到 Netlify」；或把 `web/` 資料夾丟到任何靜態空間（GitHub Pages…） |
 | 開發時跑 Electron | `npm start` |
 | 重新打包 exe | `npm run dist` |
 
 第一次 `npm install` 後若沒有 `node_modules/electron/dist`，再跑一次 `node node_modules/electron/install.js`。
+
+## 部署到 Netlify
+
+兩種方式擇一，網站內容完全一樣。
+
+**A. 連動 GitHub 自動部署（推薦）**：之後每次 push 到 `main` 就會自動更新網站，開 PR 時還會產生預覽網址。
+
+1. 登入 [Netlify](https://app.netlify.com/) → **Add new project** → **Import an existing project** → 選 GitHub，授權後選這個 repo。
+2. 設定頁的欄位全部留空即可（Branch 用 `main`），設定會從根目錄的 `netlify.toml` 讀取：發布 `web/`，不執行建置、不跑 `npm install`。
+3. 按 **Deploy**。完成後可在 **Project configuration → Change project name** 改網址名稱。
+
+**B. 手動上傳**：在 Netlify 的 **Deploys** 頁面把整個 `web/` 資料夾拖進去。更新網站時再拖一次。
+
+兩種方式 `web/_headers` 的回應標頭設定都會生效。
 
 ## 功能
 
@@ -20,9 +34,12 @@
 
 **遺物查詢**：選戰甲 → 列出各部件與來源遺物；或用「部件 / 藍圖」下拉、搜尋框篩選。排序：銅 → 銀 → 金，同稀有度機率高的在前；已入庫的標示「入庫中無法獲取」。
 
+**巫妖**：列出赤毒（Kuva）、教條（Tenet）、勾瘩（Coda）的武器與幻紋。勾選已有 60% 加成的武器、已擁有的幻紋，沒勾的就是下一隻巫妖還要刷的；上方「下一隻用什麼戰甲生？」表格會亮出還缺幻紋的屬性和對應戰甲。可只顯示還沒有的。勾選紀錄存在瀏覽器裡（網頁版與 exe 分開）。
+
 ## 資料
 
 - 遺物內容與掉落表：[drops.warframestat.us](https://github.com/WFCD/warframe-drop-data)（DE 官方掉落表的 JSON 版），快取 12 小時。
 - 繁體中文名稱：戰甲、武器、素材、Prime 部件、星球、任務取自 Warframe 官方 PublicExport 繁中資料（`web/js/names.js`，自動產生，勿手改）；任務類型、賞金、集團、敵人等官方資料沒有的部分手動維護在 `web/js/i18n.js`。沒收錄的名稱顯示英文原文，搜尋可用中文或英文。
 - 稀有度不用官方 `rarity` 欄位（它把 25.33% 標成 Uncommon），改用 Intact 機率判斷。
 - 「可獲取」＝遺物出現在任務／賞金／鑰匙掉落表。Varzia 限定販售不計入。
+- 巫妖武器、幻紋、戰甲屬性對照都手動維護在 `web/js/lich.js`（`SERIES`、`PROGENITOR`）。新巫妖武器在對應系列加一行 `['英文名', 類別]`，中文名稱自動帶入；新戰甲加到 `PROGENITOR` 對應屬性。幻紋譯名取自官方 PublicExport，屬性對照取自 Warframe Wiki。

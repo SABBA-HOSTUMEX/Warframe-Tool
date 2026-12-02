@@ -21,7 +21,9 @@
   const tabs = [
     [$('tabBtnCetus'), $('tabCetus')],
     [$('tabBtnRelics'), $('tabRelics')],
+    [$('tabBtnLich'), $('tabLich')],
   ];
+  let lichMounted = false;
   function selectTab(idx) {
     tabs.forEach(([btn, panel], i) => {
       btn.setAttribute('aria-selected', String(i === idx));
@@ -30,6 +32,10 @@
     try { localStorage.setItem('wf.tab', String(idx)); } catch (e) { /* ignore */ }
     $('topSearch').hidden = idx !== 1; // 搜尋框在上排，只在遺物查詢分頁出現
     if (idx === 1) initRelics();
+    if (idx === 2 && !lichMounted) {
+      lichMounted = true;
+      WFLich.mount($('lichGroups'), $('lichOnlyMissing'), $('lichTotal'));
+    }
   }
   tabs.forEach(([btn], i) => btn.addEventListener('click', () => selectTab(i)));
 
@@ -616,7 +622,7 @@
   /* ───────────────────────── 啟動 ───────────────────────── */
   let startTab = 0;
   try { startTab = Number(localStorage.getItem('wf.tab')) || 0; } catch (e) { /* ignore */ }
-  selectTab(startTab === 1 ? 1 : 0);
+  selectTab(startTab >= 0 && startTab < tabs.length ? startTab : 0);
 
   // 網頁版：註冊 service worker（可離線開啟、可加到主畫面）。exe 是 file:// 不適用
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
