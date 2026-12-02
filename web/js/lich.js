@@ -3,7 +3,7 @@
  * 勾選狀態存在 localStorage（只存在這個瀏覽器）。
  *
  * 清單都是手動維護的：
- * - 武器：從 api.warframestat.us/weapons 篩出名稱以 Kuva / Tenet / Coda 開頭的武器。
+ * - 武器：從 api.warframestat.us/weapons 篩出名稱帶 Kuva / Tenet / Coda 的武器（注意有不是以系列名開頭的，例如 Dual Coda Torxica）。
  *   新武器在對應系列加一行 [英文名, 類別]；中文名稱由 WFI18n.name 自動帶入，沒有譯名就顯示英文。
  * - 幻紋：名稱取自官方 PublicExport（ExportCustoms），屬性對照取自 Warframe Wiki 的 Kuva Lich／Sisters of Parvos Rewards 頁。
  * - 戰甲 → 屬性：Warframe Wiki 的 Progenitor 表（Prime／Umbra 與原版同屬性）。新戰甲加到 PROGENITOR 對應屬性即可。 */
@@ -80,7 +80,7 @@
         ['Coda Bassocyst', 'P'], ['Coda Bubonico', 'P'], ['Coda Catabolyst', 'S'], ['Coda Caustacyst', 'M'],
         ['Coda Hema', 'P'], ['Coda Hirudo', 'M'], ['Coda Mire', 'M'], ['Coda Motovore', 'M'],
         ['Coda Pathocyst', 'M'], ['Coda Pox', 'S'], ['Coda Sporothrix', 'P'], ['Coda Synapse', 'P'],
-        ['Coda Tysis', 'S'],
+        ['Coda Tysis', 'S'], ['Dual Coda Torxica', 'S'],
       ],
       ephemera: [
         ['Heart-Throb Ephemera', '心悸幻紋'], ['Tail Feather Ephemera', '尾羽幻紋'],

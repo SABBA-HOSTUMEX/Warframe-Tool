@@ -313,6 +313,7 @@
     'Coda Sporothrix': '勾瘩 毒孢步槍',
     'Coda Synapse': '勾瘩 突觸生化槍',
     'Coda Tysis': '勾瘩 啐沫者',
+    'Dual Coda Torxica': '勾瘩 冰孢雙槍',
   };
 
   /** 戰甲／武器／素材／Prime 部件全名 → 官方繁中名；沒有就回英文 */
