@@ -153,6 +153,8 @@
     sel.value = f.type;
     sel.addEventListener('change', () => update(() => { f.type = sel.value; }));
     const add = el('button', { type: 'button', class: 'btn', text: '＋ 用目前篩選建立提醒' });
+    // 還沒拿到資料就建立，無法把「現在已經有的」記為已提醒，資料一到就會全部跳通知；所以先停用
+    if (!data.ts) { add.disabled = true; add.title = '資料載入後才能建立提醒'; }
     add.addEventListener('click', addRule);
 
     const rules = state.rules.map((r, i) => {
@@ -189,6 +191,7 @@
   function watchBox(key, zh) {
     const box = el('input', { type: 'checkbox' });
     box.checked = state.watch.includes(key);
+    box.disabled = !data.ts; // 同建立提醒：資料載入前不能勾，否則現有的入侵會被當成新出現
     box.addEventListener('change', () => {
       update(() => {
         state.watch = toggle(state.watch, key);
