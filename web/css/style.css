@@ -282,6 +282,41 @@ li.vaulted .rar { opacity: .5; }
 .lich-sub { font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 2px 6px; }
 .lich-note { margin: 0 2px 4px; }
 
+/* ── 賦能 ── */
+.arc-bar { align-items: center; }
+.arc-bar input[type="search"] { flex: 1 1 260px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.chip-btn {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px;
+  color: var(--muted); font: inherit; font-size: 13px; padding: 3px 12px; cursor: pointer;
+}
+.chip-btn:hover { color: var(--text); border-color: var(--accent); }
+.chip-btn[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.chip-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.arc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px; }
+.arc {
+  --c: var(--ok);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px;
+}
+.arc.on { background: color-mix(in srgb, var(--c) 8%, var(--panel)); border-color: color-mix(in srgb, var(--c) 45%, var(--line)); }
+.arc:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.arc-head { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; cursor: pointer; }
+.arc-head input { accent-color: var(--c); width: 18px; height: 18px; margin: 0; }
+.arc.on .lich-name { color: var(--muted); }
+.arc-eff { white-space: pre-line; margin: 8px 0 6px 28px; font-size: 14px; line-height: 1.5; }
+.arc-src { list-style: none; margin: 0 0 0 28px; padding: 0; display: grid; gap: 2px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.arc-src li { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.arc-src .chance { color: var(--text); }
+.arc-src.none { display: block; }
+.arc-more { margin: 2px 0 0; }
+.arc-more summary { margin-left: 28px; font-size: 13px; color: var(--accent); cursor: pointer; }
+.arc-more .arc-src { margin-top: 2px; }
+.rar-tag { font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.rar-tag.r0 { color: var(--silver); }
+.rar-tag.r1 { color: var(--ok); }
+.rar-tag.r2 { color: var(--night); }
+.rar-tag.r3 { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+
 /* 屬性顏色 */
 .el-impact { --e: #9fb3c8; }
 .el-heat { --e: #ff8a4c; }
@@ -325,4 +360,6 @@ li.vaulted .rar { opacity: .5; }
   .plan-row { grid-template-columns: 44px repeat(var(--cols), 60px); gap: 6px 8px; }
   .plan-row .frames { grid-column: 1 / -1; }
   .plan-head span:last-child { display: none; }
+  .arc-list { grid-template-columns: 1fr; }
+  .arc-eff, .arc-src, .arc-more summary { margin-left: 0; }
 }

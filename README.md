@@ -36,6 +36,8 @@
 
 **巫妖**：列出赤毒（Kuva）、教條（Tenet）、勾瘩（Coda）的武器與幻紋。勾選已有 60% 加成的武器、已擁有的幻紋，沒勾的就是下一隻巫妖還要刷的；上方「下一隻用什麼戰甲生？」表格會亮出還缺幻紋的屬性和對應戰甲。可只顯示還沒有的。勾選紀錄存在瀏覽器裡（網頁版與 exe 分開）。
 
+**賦能**：依裝備分類（戰甲、主武器、副武器、近戰、指揮官、增幅器、Zaw、Kitgun）列出全部賦能，顯示滿級效果與取得方式（掉落地點與機率、集團購買），可勾選已擁有、只顯示還沒有的、用名稱或效果搜尋。勾選紀錄存在瀏覽器裡。
+
 ## 資料
 
 - 遺物內容與掉落表：[drops.warframestat.us](https://github.com/WFCD/warframe-drop-data)（DE 官方掉落表的 JSON 版），快取 12 小時。
@@ -43,3 +45,4 @@
 - 稀有度不用官方 `rarity` 欄位（它把 25.33% 標成 Uncommon），改用 Intact 機率判斷。
 - 「可獲取」＝遺物出現在任務／賞金／鑰匙掉落表。Varzia 限定販售不計入。
 - 巫妖武器、幻紋、戰甲屬性對照都手動維護在 `web/js/lich.js`（`SERIES`、`PROGENITOR`）。新巫妖武器在對應系列加一行 `['英文名', 類別]`，中文名稱自動帶入；新戰甲加到 `PROGENITOR` 對應屬性。幻紋譯名取自官方 PublicExport，屬性對照取自 Warframe Wiki。
+- 賦能資料（`web/js/arcanes-data.js`）由 `python scripts/gen_arcanes.py` 產生，只需 Python 標準函式庫：名稱與效果取自官方 PublicExport 繁中／英文，分類與掉落取自 [WFCD warframe-items](https://github.com/WFCD/warframe-items)。DE 推出新賦能時重跑一次即可。掉落地點沿用 `i18n.js` 的翻譯，沒收錄的顯示英文。

@@ -15,6 +15,8 @@ const FILES = [
   'js/i18n.js',
   'js/relics.js',
   'js/lich.js',
+  'js/arcanes-data.js',
+  'js/arcanes.js',
   'js/app.js',
   'icons/icon-192.png',
   'icons/icon-512.png',

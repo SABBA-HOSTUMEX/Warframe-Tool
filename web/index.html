@@ -21,6 +21,7 @@
       <button class="tab" role="tab" id="tabBtnCetus" aria-controls="tabCetus" aria-selected="true">夜靈時鐘</button>
       <button class="tab" role="tab" id="tabBtnRelics" aria-controls="tabRelics" aria-selected="false">遺物查詢</button>
       <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖</button>
+      <button class="tab" role="tab" id="tabBtnArcanes" aria-controls="tabArcanes" aria-selected="false">賦能</button>
     </nav>
     <div class="top-search" id="topSearch" hidden>
       <input type="search" id="q" placeholder="輸入中文或英文名稱，例如 Mag、螺釘步槍、古紀 A1" autocomplete="off" aria-label="搜尋">
@@ -132,6 +133,18 @@
       <div id="lichGroups"></div>
       <p class="hint">勾選已經有 60% 加成的武器與已擁有的幻紋，沒勾的就是還要刷的。紀錄只存在這個瀏覽器（網頁版與 exe 分開，不會跨裝置同步）。</p>
     </section>
+
+    <!-- ───── 賦能 ───── -->
+    <section id="tabArcanes" class="panel" role="tabpanel" hidden>
+      <div class="card filters arc-bar">
+        <input type="search" id="arcQ" placeholder="搜尋名稱或效果，例如 護甲、Energize" autocomplete="off" aria-label="搜尋賦能">
+        <label class="check"><input type="checkbox" id="arcOnlyMissing"> 只顯示還沒有的</label>
+        <span class="muted" id="arcTotal"></span>
+        <div class="chip-row" id="arcCats" role="group" aria-label="分類"></div>
+      </div>
+      <div id="arcGroups"></div>
+      <p class="hint">效果為滿級（5 級）數值。取得方式依機率由高到低排列，「購買／兌換」是向集團或商人用聲望、貨幣換取。紀錄只存在這個瀏覽器。</p>
+    </section>
   </main>
 
   <footer class="site-foot">
@@ -150,6 +163,8 @@
   <script src="js/i18n.js"></script>
   <script src="js/relics.js"></script>
   <script src="js/lich.js"></script>
+  <script src="js/arcanes-data.js"></script>
+  <script src="js/arcanes.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
