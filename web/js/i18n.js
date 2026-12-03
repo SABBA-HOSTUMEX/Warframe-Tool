@@ -399,6 +399,14 @@
     'Coda Synapse': '勾瘩 突觸生化槍',
     'Coda Tysis': '勾瘩 啐沫者',
     'Dual Coda Torxica': '勾瘩 冰孢雙槍',
+    // 入侵獎勵（官方 PublicExport 的物品名；戰甲用的 Exilus Adapter 沒有同名物品，比照「武器特殊功能槽連接器」）
+    'Orokin Reactor': 'Orokin 反應爐',
+    'Orokin Reactor Blueprint': 'Orokin 反應爐 藍圖',
+    'Orokin Catalyst': 'Orokin 催化劑',
+    'Orokin Catalyst Blueprint': 'Orokin 催化劑 藍圖',
+    'Exilus Adapter': '特殊功能槽連接器',
+    'Exilus Adapter Blueprint': '特殊功能槽連接器 藍圖',
+    'Mutalist Alad V Nav Coordinate': '異融 Alad V 導航座標',
   };
 
   /** 戰甲／武器／素材／Prime 部件全名 → 官方繁中名；沒有就回英文 */
@@ -460,12 +468,18 @@
   /** 任務類型名稱（裂縫用）；沒收錄回英文 */
   const modeName = (en) => MODE[en] || en;
 
-  /** 裂縫／入侵 API 的節點 'Hieracon (Pluto)' → '冥王星/Hieracon'；九重天 'Sover Strait (Earth Proxima)' → '地球毗鄰星區/Sover Strait' */
+  // 九重天節點的小寫索引：裂縫 API 寫 'Nu-gua Mines (Neptune)'，掉落表寫 'Neptune/Nu-Gua Mines'
+  const RAILJACK_LC = new Map([...RAILJACK].map((k) => [k.toLowerCase(), k]));
+
+  /** 裂縫／入侵 API 的節點 'Hieracon (Pluto)' → '冥王星/Hieracon'。
+   * 九重天節點 API 不寫 Proxima（'Iota Temple (Earth)'、'R-9 Cloud (Veil)'），靠 RAILJACK 判斷 */
   function solNode(s) {
     const m = /^(.+) \((.+?)( Proxima)?\)$/.exec(s);
     if (!m) return s;
-    const where = m[3] ? (m[2] === 'Veil' ? PLANET['Veil Proxima'] : planet(m[2]) + PROXIMA) : planet(m[2]);
-    return where + '/' + node(m[1]);
+    const [, nodeName, p] = m;
+    if (p === 'Veil') return PLANET['Veil Proxima'] + '/' + node(nodeName);
+    const rj = m[3] || RAILJACK_LC.has((p + '/' + nodeName).toLowerCase());
+    return (rj ? planet(p) + PROXIMA : planet(p)) + '/' + node(nodeName);
   }
 
   /** 派系：Grineer／Corpus 等保留英文（跟遊戲一致），只有 The Murmur 用「喃喃者」 */

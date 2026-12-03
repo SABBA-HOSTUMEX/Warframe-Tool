@@ -18,6 +18,8 @@ const FILES = [
   'js/arcanes-data.js',
   'js/arcanes.js',
   'js/notify.js',
+  'js/world-data.js',
+  'js/world.js',
   'js/app.js',
   'icons/icon-192.png',
   'icons/icon-512.png',

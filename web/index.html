@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Warframe 工具</title>
-  <meta name="description" content="Warframe 夜靈時鐘、遺物、取得方式、巫妖與賦能查詢（非官方粉絲工具）">
+  <meta name="description" content="Warframe 夜靈時鐘、裂縫入侵、遺物、取得方式、巫妖與賦能查詢（非官方粉絲工具）">
   <meta name="theme-color" content="#0e1117">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
@@ -19,6 +19,7 @@
     <h1>Warframe 工具</h1>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabBtnCetus" aria-controls="tabCetus" aria-selected="true">夜靈時鐘</button>
+      <button class="tab" role="tab" id="tabBtnWorld" aria-controls="tabWorld" aria-selected="false">裂縫入侵</button>
       <button class="tab" role="tab" id="tabBtnRelics" aria-controls="tabRelics" aria-selected="false">遺物</button>
       <button class="tab" role="tab" id="tabBtnAcquire" aria-controls="tabAcquire" aria-selected="false">取得方式</button>
       <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖</button>
@@ -67,6 +68,11 @@
       </div>
       <ul class="phase-list" id="phaseList"></ul>
       <p class="hint">勾選要預約的時段，到「開始前 N 分鐘」時會跳出通知並響聲。視窗需保持開啟（可最小化）。</p>
+    </section>
+
+    <!-- ───── 裂縫入侵（內容由 world.js 產生） ───── -->
+    <section id="tabWorld" class="panel" role="tabpanel" hidden>
+      <div id="worldRoot"></div>
     </section>
 
     <!-- ───── 遺物（遺物＋Prime 戰甲／武器） ───── -->
@@ -201,6 +207,8 @@
   <script src="js/arcanes-data.js"></script>
   <script src="js/arcanes.js"></script>
   <script src="js/notify.js"></script>
+  <script src="js/world-data.js"></script>
+  <script src="js/world.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

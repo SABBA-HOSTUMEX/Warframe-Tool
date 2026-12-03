@@ -18,7 +18,7 @@
   }
 
   /* ───────────────────────── 分頁 ───────────────────────── */
-  const TABS = ['Cetus', 'Relics', 'Acquire', 'Lich', 'Arcanes'];
+  const TABS = ['Cetus', 'World', 'Relics', 'Acquire', 'Lich', 'Arcanes'];
   const tabs = TABS.map((k) => [$('tabBtn' + k), $('tab' + k)]);
   let lichMounted = false;
   let arcanesMounted = false;
@@ -36,6 +36,7 @@
       $('q').placeholder = activeBrowser.placeholder;
       activeBrowser.start();
     }
+    if (key === 'World') WFWorldTab.mount($('worldRoot'));
     if (key === 'Lich' && !lichMounted) {
       lichMounted = true;
       WFLich.mount($('lichGroups'), $('lichOnlyMissing'), $('lichTotal'));
@@ -619,6 +620,7 @@
     const v = localStorage.getItem('wf.tab') || '';
     startTab = /^\d$/.test(v) ? ['Cetus', 'Relics', 'Lich', 'Arcanes'][Number(v)] || 'Cetus' : v;
   } catch (e) { /* ignore */ }
+  WFWorldTab.boot(); // 有裂縫／入侵提醒時，不用打開那個頁籤也會在背景抓資料
   selectTab(TABS.includes(startTab) ? startTab : 'Cetus');
 
   // 網頁版：註冊 service worker（可離線開啟、可加到主畫面）。exe 是 file:// 不適用

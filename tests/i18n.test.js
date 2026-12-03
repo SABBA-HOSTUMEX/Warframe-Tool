@@ -33,3 +33,18 @@ test('faction', () => {
 test('relic still uses tier names', () => {
   assert.equal(I.relic('Lith A1'), '古紀 A1');
 });
+
+test('solNode marks railjack nodes as Proxima (API omits "Proxima", case differs)', () => {
+  assert.equal(I.solNode('Iota Temple (Earth)'), '地球毗鄰星區/Iota Temple');
+  assert.match(I.solNode('Nu-gua Mines (Neptune)'), /^海王星毗鄰星區\//);
+  assert.equal(I.solNode('R-9 Cloud (Veil)'), '面紗毗鄰星區/R-9 Cloud');
+  assert.equal(I.solNode('Titan (Saturn)').startsWith('土星/'), true);
+});
+
+test('invasion reward names', () => {
+  assert.equal(I.name('Orokin Reactor'), 'Orokin 反應爐');
+  assert.equal(I.name('Orokin Reactor Blueprint'), 'Orokin 反應爐 藍圖');
+  assert.equal(I.name('Orokin Catalyst Blueprint'), 'Orokin 催化劑 藍圖');
+  assert.equal(I.name('Exilus Adapter Blueprint'), '特殊功能槽連接器 藍圖');
+  assert.equal(I.name('Mutalist Alad V Nav Coordinate'), '異融 Alad V 導航座標');
+});
