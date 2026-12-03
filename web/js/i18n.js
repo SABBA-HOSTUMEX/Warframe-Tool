@@ -92,6 +92,7 @@
     'Sanctuary Onslaught': '聖殿突襲',
     'The Perita Rebellion': '佩麗塔叛亂',
     Normal: '一般',
+    Hard: '鋼韌之道', // 渡域無盡的困難模式就是鋼韌之道（掉落表寫成 Hard）
   };
 
   // 賞金／特殊活動
@@ -191,7 +192,6 @@
     'Temporal Archimedea Silver Rewards': '時空探研獎勵（銀）',
     'Temporal Archimedea Gold Rewards': '時空探研獎勵（金）',
     'Temporal Archimedea Legendary Rewards': '時空探研獎勵（傳說）',
-    'The Descendia: Infernum 20 Triple Arcane Rewards': '墮落淵獄：第 20 獄層三重賦能獎勵',
     'Entrati Netracell Coffer (Level 0 - 100)': '源拓氏衰變庫保險箱（等級 0 - 100）',
     'Duviri Static Undercroft Portal': '渡域 Static 地窟傳送門',
     'H-09 Apex': 'H-09 尖端',
@@ -244,6 +244,7 @@
     Watcher: '守望者',
     Guardian: '守護者',
     Seraph: '熾天使',
+    Angel: '大天使', // 堅守者 5 階（官方「堅守者大天使紋章」）
     Home: '家園',
     Encampment: '營地',
     Settlement: '聚落',
@@ -253,6 +254,35 @@
     Logical: '義親',
     Agent: '特務',
     Hand: '助手',
+    /* 以下取自官方 PublicExport 的集團階級紋章（例如「索拉里斯之聲影之推手紋章」）。
+     * Instrument 在索拉里斯之聲是「密探」、在夜羽是「器械」，夜羽的整串寫在 PLACE */
+    Operative: '密探',
+    Instrument: '密探',
+    Shadow: '影之推手',
+    Offworlder: '異域者',
+    Visitor: '訪客',
+    Trusted: '信譽者',
+    Surah: '蘇拉（朋友）',
+    Kin: '情同手足',
+    Outworlder: '異世者',
+    Rapscallion: '無賴',
+    Doer: '實踐者',
+    Cove: '好傢伙',
+    'Old Mate': '老朋友',
+    Glinty: '亮亮',
+    Whozit: '你誰啊',
+    'Proper Felon': '行家裡手',
+    Primo: '一級棒',
+    Assistant: '助理',
+    Researcher: '研究員',
+    Colleague: '同事',
+    Scholar: '學者',
+    Illuminate: '先覺者',
+    Leftovers: '吃剩冷片',
+    'Fresh Slice': '新鮮切片',
+    '2-For-1': '買一送一',
+    'Hot & Fresh': '新鮮出爐',
+    'Pizza Party': '披薩派對',
   };
 
   // 其他詞（拼出敵人名稱用；沒收錄的詞保留英文，跟遊戲裡專有名詞的寫法一致）
@@ -374,7 +404,9 @@
 
   const node = (s) => {
     const e = /^Endless: Tier (\d+)$/.exec(s);
-    return e ? '無盡：第 ' + e[1] + ' 階' : W.node[s] || PLACE[s] || s;
+    if (e) return '無盡：第 ' + e[1] + ' 階';
+    if (s === 'Endless: Repeated Rewards') return '無盡：重複獎勵'; // 渡域無盡打完所有階之後每輪的獎勵
+    return W.node[s] || PLACE[s] || s;
   };
 
   /** 'Level 10 - 30 Cetus Bounty' → '夜靈平野賞金 10–30 級'；不是賞金回 null */
@@ -415,6 +447,9 @@
     'Veil Proxima/Flexa': '前哨戰', 'Veil Proxima/R-9 Cloud': '前哨戰', 'Veil Proxima/H-2 Cloud': '前哨戰',
     'Veil Proxima/Nsu Grid': '前哨戰',
   };
+  // 鏡像防禦節點：掉落表把它們標成一般的 Defense，依節點還原（WFCD solNodes：Tyana Pass、Munio）
+  const MIRROR_DEFENSE = new Set(['Mars/Tyana Pass', 'Deimos/Munio']);
+
   const planet = (p, nodeName) => (PLANET[p] || p) + (nodeName && RAILJACK.has(p + '/' + nodeName) ? PROXIMA : '');
 
   /** 任務地點 'Phobos/Iliad (Assassination)' → { where: '火衛一/Iliad', mode: '刺殺' }；不是任務就回 null */
@@ -422,6 +457,7 @@
     const m = /^(.+?)\/(.+) \((.+)\)$/.exec(s);
     if (!m) return null;
     const rj = m[3] === 'Skirmish' && RAILJACK_TYPE[m[1] + '/' + m[2]];
+    if (m[3] === 'Defense' && MIRROR_DEFENSE.has(m[1] + '/' + m[2])) return { where: planet(m[1], m[2]) + '/' + node(m[2]), mode: '鏡像防禦' };
     return { where: planet(m[1], m[2]) + '/' + node(m[2]), mode: bounty(m[3]) || (rj ? '九重天：' + rj : MODE[m[3]]) || W.node[m[3]] || m[3] };
   }
 
@@ -444,6 +480,24 @@
     return null;
   }
 
+  /* 墮落淵獄（The Descendia）的獎勵表。鋼韌精華、羅瑟（Roathe）是官方 PublicExport 的物品／地點譯名，
+   * 常見／罕見／稀有沿用遊戲的稀有度用詞 */
+  const DESCENDIA = {
+    'Common Rewards': '常見獎勵',
+    'Uncommon Rewards': '罕見獎勵',
+    'Rare Rewards': '稀有獎勵',
+    'Steel Essence Rewards': '鋼韌精華獎勵',
+    Roathe: '羅瑟',
+  };
+  /** 'The Descendia: Infernum 6 and 13 Arcane Rewards' → '墮落淵獄：第 6 與第 13 獄層賦能獎勵'；不是墮落淵獄回 null */
+  function descendia(s) {
+    const m = /^The Descendia: (.+)$/.exec(s);
+    if (!m) return null;
+    const inf = /^Infernum (\d+)(?: and (\d+))? (Triple )?Arcane Rewards$/.exec(m[1]);
+    if (inf) return '墮落淵獄：第 ' + inf[1] + (inf[2] ? ' 與第 ' + inf[2] : '') + ' 獄層' + (inf[3] ? '三重' : '') + '賦能獎勵';
+    return '墮落淵獄：' + (DESCENDIA[m[1]] || m[1]);
+  }
+
   /** 中文與中文之間不留空格（中英之間保留） */
   const tight = (s) => s.replace(/([^\x00-\x7f])\s+(?=[^\x00-\x7f])/g, '$1');
 
@@ -463,6 +517,8 @@
     const storm = /^Void Storm \((.+)\)$/.exec(s);
     if (storm) return '虛空風暴（' + (PLANET[storm[1]] || storm[1]) + (storm[1] === 'Veil Proxima' ? '' : PROXIMA) + '）'; // 虛空風暴只出現在毗鄰星區
     if (PLACE[s]) return PLACE[s];
+    const ds = descendia(s);
+    if (ds) return ds;
     if (W.quest[s]) return W.quest[s];
     const sy = /^(.+?), (.+)$/.exec(s);
     if (sy && (SYNDICATE[sy[1]] || action(sy[2]) || RANK[sy[2]])) {
