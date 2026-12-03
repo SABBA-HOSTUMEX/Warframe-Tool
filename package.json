@@ -6,7 +6,8 @@
   "scripts": {
     "start": "electron .",
     "web": "node serve.js",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win portable",
+    "test": "node --test \"tests/*.test.js\""
   },
   "build": {
     "appId": "com.local.warframe-tools",
