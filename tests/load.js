@@ -22,4 +22,7 @@ function load(files) {
   return ctx;
 }
 
-module.exports = { load };
+/** vm 裡建立的陣列／物件跟測試端不同 realm，deepEqual 會因原型不同而失敗；比對前先轉成一般 JSON 值 */
+const plain = (x) => JSON.parse(JSON.stringify(x));
+
+module.exports = { load, plain };
