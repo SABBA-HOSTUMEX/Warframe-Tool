@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Warframe 工具</title>
-  <meta name="description" content="Warframe 夜靈時鐘與遺物查詢（非官方粉絲工具）">
+  <meta name="description" content="Warframe 夜靈時鐘、遺物、取得方式、巫妖與賦能查詢（非官方粉絲工具）">
   <meta name="theme-color" content="#0e1117">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
@@ -19,12 +19,13 @@
     <h1>Warframe 工具</h1>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabBtnCetus" aria-controls="tabCetus" aria-selected="true">夜靈時鐘</button>
-      <button class="tab" role="tab" id="tabBtnRelics" aria-controls="tabRelics" aria-selected="false">遺物查詢</button>
+      <button class="tab" role="tab" id="tabBtnRelics" aria-controls="tabRelics" aria-selected="false">遺物</button>
+      <button class="tab" role="tab" id="tabBtnAcquire" aria-controls="tabAcquire" aria-selected="false">取得方式</button>
       <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖</button>
       <button class="tab" role="tab" id="tabBtnArcanes" aria-controls="tabArcanes" aria-selected="false">賦能</button>
     </nav>
     <div class="top-search" id="topSearch" hidden>
-      <input type="search" id="q" placeholder="輸入中文或英文名稱，例如 Mag、螺釘步槍、古紀 A1" autocomplete="off" aria-label="搜尋">
+      <input type="search" id="q" placeholder="輸入中文或英文名稱" autocomplete="off" aria-label="搜尋">
     </div>
   </header>
 
@@ -68,46 +69,41 @@
       <p class="hint">勾選要預約的時段，到「開始前 N 分鐘」時會跳出通知並響聲。視窗需保持開啟（可最小化）。</p>
     </section>
 
-    <!-- ───── 遺物查詢 ───── -->
+    <!-- ───── 遺物（遺物＋Prime 戰甲／武器） ───── -->
     <section id="tabRelics" class="panel" role="tabpanel" hidden>
       <div class="card filters">
         <label class="field">
           <span>類別</span>
-          <select id="cat">
-            <option value="frame">戰甲</option>
-            <option value="weapon">武器</option>
+          <select data-r="cat">
+            <option value="frame">Prime 戰甲</option>
+            <option value="weapon">Prime 武器</option>
             <option value="relic">遺物</option>
           </select>
         </label>
-        <div class="field" id="subWrap" role="group" aria-label="分類">
-          <span>分類</span>
-          <div class="checks" id="subChecks">
-            <label class="check"><input type="checkbox" id="subAll" checked> 全部</label>
-            <label class="check"><input type="checkbox" id="subPrime"> Prime 版</label>
-            <label class="check"><input type="checkbox" id="subBase"> 原版</label>
-          </div>
-          <div class="checks" id="tierChecks" hidden>
-            <label class="check"><input type="checkbox" id="tierAll" checked> 全部</label>
+        <div class="field" role="group" aria-label="篩選">
+          <span>篩選</span>
+          <div class="checks" data-r="tiers" hidden>
+            <label class="check"><input type="checkbox" data-r="tierAll" checked> 全部</label>
             <label class="check"><input type="checkbox" data-tier="Lith"> 古紀</label>
             <label class="check"><input type="checkbox" data-tier="Meso"> 中紀</label>
             <label class="check"><input type="checkbox" data-tier="Neo"> 前紀</label>
             <label class="check"><input type="checkbox" data-tier="Axi"> 後紀</label>
           </div>
           <div class="checks">
-            <label class="check"><input type="checkbox" id="onlyAvail"> 只顯示可獲取</label>
+            <label class="check"><input type="checkbox" data-r="onlyAvail"> 只顯示可獲取</label>
           </div>
         </div>
-        <label class="field" id="sortField">
+        <label class="field" data-r="sortField">
           <span>排序</span>
-          <select id="sort">
+          <select data-r="sort">
             <option value="">名稱</option>
             <option value="new">新到舊</option>
             <option value="old">舊到新</option>
           </select>
         </label>
-        <label class="field" id="refineField" hidden>
+        <label class="field" data-r="refineField" hidden>
           <span>遺物精煉</span>
-          <select id="refine">
+          <select data-r="refine">
             <option value="0">未精煉</option>
             <option value="1">優良</option>
             <option value="2">無瑕</option>
@@ -117,11 +113,39 @@
       </div>
 
       <div class="data-bar">
-        <span class="muted" id="dataStatus">載入遺物資料中…</span>
-        <button class="btn small" id="reloadBtn" type="button">重新整理資料</button>
+        <span class="muted" data-r="status">載入資料中…</span>
+        <button class="btn small" data-r="reload" type="button">重新整理資料</button>
       </div>
 
-      <div id="results" aria-live="polite"></div>
+      <div data-r="results" aria-live="polite"></div>
+    </section>
+
+    <!-- ───── 取得方式（原版戰甲／武器：部件掉落、氏族研究、商店） ───── -->
+    <section id="tabAcquire" class="panel" role="tabpanel" hidden>
+      <div class="card filters">
+        <label class="field">
+          <span>類別</span>
+          <select data-r="cat">
+            <option value="frame">戰甲</option>
+            <option value="weapon">武器</option>
+          </select>
+        </label>
+        <label class="field" data-r="sortField">
+          <span>排序</span>
+          <select data-r="sort">
+            <option value="">名稱</option>
+            <option value="new">新到舊</option>
+            <option value="old">舊到新</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="data-bar">
+        <span class="muted" data-r="status">載入資料中…</span>
+        <button class="btn small" data-r="reload" type="button">重新整理資料</button>
+      </div>
+
+      <div data-r="results" aria-live="polite"></div>
     </section>
 
     <!-- ───── 巫妖（武器與幻紋） ───── -->

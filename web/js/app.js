@@ -18,32 +18,34 @@
   }
 
   /* ───────────────────────── 分頁 ───────────────────────── */
-  const tabs = [
-    [$('tabBtnCetus'), $('tabCetus')],
-    [$('tabBtnRelics'), $('tabRelics')],
-    [$('tabBtnLich'), $('tabLich')],
-    [$('tabBtnArcanes'), $('tabArcanes')],
-  ];
+  const TABS = ['Cetus', 'Relics', 'Acquire', 'Lich', 'Arcanes'];
+  const tabs = TABS.map((k) => [$('tabBtn' + k), $('tab' + k)]);
   let lichMounted = false;
   let arcanesMounted = false;
-  function selectTab(idx) {
+  function selectTab(key) {
     tabs.forEach(([btn, panel], i) => {
-      btn.setAttribute('aria-selected', String(i === idx));
-      panel.hidden = i !== idx;
+      btn.setAttribute('aria-selected', String(TABS[i] === key));
+      panel.hidden = TABS[i] !== key;
     });
-    try { localStorage.setItem('wf.tab', String(idx)); } catch (e) { /* ignore */ }
-    $('topSearch').hidden = idx !== 1; // 搜尋框在上排，只在遺物查詢分頁出現
-    if (idx === 1) initRelics();
-    if (idx === 2 && !lichMounted) {
+    try { localStorage.setItem('wf.tab', key); } catch (e) { /* ignore */ }
+    // 搜尋框在上排，只在遺物、取得方式出現；兩個頁籤各自記住自己的搜尋字
+    activeBrowser = browsers[key.toLowerCase()] || null;
+    $('topSearch').hidden = !activeBrowser;
+    if (activeBrowser) {
+      $('q').value = activeBrowser.query;
+      $('q').placeholder = activeBrowser.placeholder;
+      activeBrowser.start();
+    }
+    if (key === 'Lich' && !lichMounted) {
       lichMounted = true;
       WFLich.mount($('lichGroups'), $('lichOnlyMissing'), $('lichTotal'));
     }
-    if (idx === 3 && !arcanesMounted) {
+    if (key === 'Arcanes' && !arcanesMounted) {
       arcanesMounted = true;
       WFArcanesTab.mount($('arcGroups'), { q: $('arcQ'), onlyMissing: $('arcOnlyMissing'), cats: $('arcCats'), total: $('arcTotal') });
     }
   }
-  tabs.forEach(([btn], i) => btn.addEventListener('click', () => selectTab(i)));
+  tabs.forEach(([btn], i) => btn.addEventListener('click', () => selectTab(TABS[i])));
 
   /* ───────────────────────── 時間格式 ───────────────────────── */
   const hhmm = (t) => {
@@ -296,339 +298,375 @@
   tick();
   setInterval(tick, 1000);
 
-  /* ───────────────────────── 遺物查詢 ───────────────────────── */
+  /* ───────────────────── 遺物／取得方式（兩個頁籤共用同一份資料） ─────────────────────
+   * 遺物：遺物本身與 Prime 戰甲／武器（部件從哪些遺物開、遺物從哪裡掉）。
+   * 取得方式：原版戰甲／武器（部件掉落地點、氏族研究、商店價格、巫妖武器）。 */
   const RARITY = ['銅', '銀', '金'];
-  let relicData = null;
-  let relicIndex = null;
-  let relicsStarted = false;
-  let detail = null; // 目前打開的項目：{ kind: 'item' | 'relic', name }
-  let trail = []; // 從部件點進遺物時，記下上一頁，按返回才回得去：[{ detail, scroll }]
-  let gridScroll = 0;
-
-  function initRelics() {
-    if (relicsStarted) return;
-    relicsStarted = true;
-    loadRelics(false);
-  }
-
-  async function loadRelics(force) {
-    const status = $('dataStatus');
-    status.textContent = '載入遺物資料中…';
-    try {
-      const { data, stale } = await WFRelics.load(force);
-      relicData = data;
-      relicIndex = WFRelics.index(data);
-      const avail = data.relics.filter((r) => r[1]).length;
-      status.textContent = '資料更新於 ' + new Date(data.ts).toLocaleString('zh-TW', { hour12: false }) +
-        '　共 ' + data.relics.length + ' 個遺物，其中 ' + avail + ' 個目前可獲取' +
-        (stale ? '（連線失敗，顯示舊資料）' : '');
-      renderRelics();
-    } catch (e) {
-      status.textContent = '載入失敗：' + e.message + '（請確認網路後按「重新整理資料」）';
-      $('results').replaceChildren();
-    }
-  }
-  $('reloadBtn').addEventListener('click', () => loadRelics(true));
-
-  /* ── 方格清單 ── */
-  const tierBoxes = [...$('tierChecks').querySelectorAll('input[data-tier]')];
-
-  /** 勾了幾個等級；全部勾或都沒勾＝不篩（回傳 null） */
-  function checkedTiers() {
-    const on = tierBoxes.filter((b) => b.checked);
-    return on.length && on.length < tierBoxes.length ? new Set(on.map((b) => b.dataset.tier)) : null;
-  }
-
-  function gridEntries() {
-    const cat = $('cat').value;
-    // 只勾 Prime 或只勾原版才需要篩；其餘（全部、兩個都勾）不篩
-    const prime = $('subPrime').checked;
-    const sub = prime !== $('subBase').checked ? (prime ? 'prime' : 'base') : '';
-    const q = $('q').value.trim().toLowerCase();
-    const only = $('onlyAvail').checked;
-    const hit = (en) => en.toLowerCase().includes(q) || WFI18n.name(en).toLowerCase().includes(q); // 中英文都能搜
-    if (cat === 'relic') {
-      const tiers = checkedTiers();
-      return relicIndex.relics
-        .filter((r) => (!only || r.avail) && (!tiers || tiers.has(r.name.split(' ')[0])) &&
-          (!q || r.name.toLowerCase().includes(q) || WFI18n.relic(r.name).toLowerCase().includes(q) ||
-            r.rewards.some((w) => hit(w.full))))
-        .map((r) => ({ kind: 'relic', name: r.name, ok: r.avail }));
-    }
-    return relicIndex.items
-      .filter((it) => it.kind === cat && (!sub || (sub === 'prime') === it.prime) &&
-        (!only || it.avail) && (!q || hit(it.name)))
-      .map((it) => ({ kind: 'item', name: it.name, ok: it.avail, rd: it.rd }))
-      .sort(byDate());
-  }
-
-  /** 排序：預設照名稱（清單本來的順序）；新到舊／舊到新依引入日期，同日再依名稱 */
-  function byDate() {
-    const s = $('sort').value;
-    if (!s) return () => 0;
-    const sign = s === 'new' ? -1 : 1;
-    return (a, b) => sign * (a.rd || '').localeCompare(b.rd || '') || a.name.localeCompare(b.name);
-  }
-
-  function renderGrid() {
-    const list = gridEntries();
-    const isRelic = $('cat').value === 'relic';
-    if (!list.length) return el('div', { class: 'empty', text: '找不到符合的項目。' });
-    const tiles = el('div', { class: 'tiles' + (isRelic ? ' relic' : '') },
-      ...list.map((e) => el('button', { type: 'button', class: 'tile ' + (e.ok ? 'ok' : 'off'), title: e.name + (e.rd ? '　' + e.rd : ''), 'data-kind': e.kind, 'data-name': e.name },
-        el('b', { text: e.kind === 'relic' ? WFI18n.relic(e.name) : WFI18n.name(e.name) }),
-        el('small', { text: e.ok ? '可獲取' : '入庫中' }))));
-    return el('div', null, el('div', { class: 'muted count', text: '共 ' + list.length + ' 個，點選查看內容' }), tiles);
-  }
-
-  /* ── 詳細頁 ── */
-  function detailHead(title, ok, note) {
-    return el('div', { class: 'detail-head' },
-      el('button', { type: 'button', class: 'btn back', text: '← 返回' }),
-      el('h2', { text: title }),
-      el('span', { class: 'badge ' + (ok ? 'ok' : 'off'), text: ok ? '可獲取' : '入庫中無法獲取' }),
-      note ? el('span', { class: 'muted', text: note }) : null);
-  }
-
-  function relicSources(full) {
-    const list = WFRelics.sources(relicData, full, Number($('refine').value), $('onlyAvail').checked);
-    if (!list.length) return el('div', { class: 'none', text: '沒有符合的來源遺物' });
-    return el('ul', { class: 'src' }, ...list.map((s) =>
-      el('li', { class: s.avail ? '' : 'vaulted' },
-        el('span', { class: 'rar r' + s.rarity, text: RARITY[s.rarity] }),
-        el('button', { type: 'button', class: 'link', title: s.name + '：看這顆遺物從哪裡獲得', 'data-relic': s.name, text: WFI18n.relic(s.name) }),
-        el('span', { class: 'chance', text: s.chance + '%' }),
-        el('span', { class: 'state', text: s.avail ? '可獲取' : '入庫中無法獲取' }))));
-  }
-
-  function dropSources(c, acq) {
-    if (!c.drops || !c.drops.length) {
-      return el('div', { class: 'none', text: acq ? '不是掉落取得，請看上方「取得方式」' : '沒有掉落資料（可能是市場購買、氏族研究室或任務獎勵取得）' });
-    }
-    const ul = el('ul', { class: 'drops' }, ...c.drops.map((d) =>
-      el('li', null,
-        el('div', null, el('span', { text: WFI18n.source(d[0]) }),
-          WFI18n.enemyAt(d[0]) ? el('div', { class: 'where', text: '出現在：' + WFI18n.enemyAt(d[0]) }) : null),
-        el('span', { class: 'chance', text: d[1] + '%' }))));
-    if (c.total > c.drops.length) {
-      ul.append(el('li', null, el('span', { class: 'more', text: '另有 ' + (c.total - c.drops.length) + ' 個掉落地點，只列出機率最高的 ' + c.drops.length + ' 個' })));
-    }
-    return ul;
-  }
-
-  function partRow(c, acq) {
-    // Prime 部件用官方全名；原版部件只有泛稱（槍管、藍圖…）
-    const en = c.full || c.name;
-    const name = el('div', { class: 'part-name', title: en }, c.full ? WFI18n.name(c.full) : WFI18n.part(c.name));
-    if (c.n > 1) name.append(el('small', { text: '× ' + c.n }));
-    let src;
-    if (c.full) src = relicSources(c.full);
-    else if (c.drops) src = dropSources(c, acq);
-    else src = el('div', { class: 'none', text: '遺物資料裡沒有這個部件（可能只從 Prime Access 取得）' });
-    return el('div', { class: 'part-row' }, name, src);
-  }
-
   const fmt = (n) => n.toLocaleString('en-US');
 
-  /** 原版的取得方式：氏族研究（哪個實驗室、前置研究）與商店價格。Prime 版只從遺物取得，不顯示 */
-  function acquisition(it) {
-    if (it.prime) return null;
-    const rows = [];
-    // Kuva／Tenet 武器：不是掉落也不是研究，是從巫妖／姐妹身上拿的
-    if (/^Kuva /.test(it.name)) rows.push(['赤毒巫妖', '從赤毒巫妖身上獲得']);
-    if (/^Tenet /.test(it.name)) rows.push(['Parvos 姐妹', '從 Parvos 姐妹身上獲得']);
-    const rs = WFI18n.research(it.name);
-    if (rs) {
-      const notes = [];
-      if (rs.need) notes.push('要先研究：' + rs.need);
-      if (rs.rank) notes.push('需要氏族等級 ' + rs.rank);
-      notes.push('研究完成後可在道場購買藍圖');
-      rows.push(['氏族研究：' + rs.lab + '（氏族道場）', notes.join('；')]);
+  // 第一次打開其中一個頁籤時載入；按任一邊的「重新整理資料」兩邊一起更新
+  const shared = { data: null, index: null, stale: false, error: '', busy: false, views: [] };
+
+  async function loadShared(force) {
+    if (shared.busy) return;
+    shared.busy = true;
+    shared.error = '';
+    shared.views.forEach((v) => v.status());
+    try {
+      const { data, stale } = await WFRelics.load(force);
+      shared.data = data;
+      shared.index = WFRelics.index(data);
+      shared.stale = stale;
+    } catch (e) {
+      shared.error = e.message;
     }
-    const buy = [];
-    if (!rs && it.bp) buy.push('藍圖 ' + fmt(it.bp) + ' 星幣');
-    if (it.mk) buy.push((it.kind === 'frame' ? '戰甲' : '成品武器') + '可用 ' + fmt(it.mk) + ' 白金直購');
-    if (buy.length) rows.push(['商店', buy.join('；')]);
-    if (!rows.length) return null;
-    return el('div', { class: 'part-row' },
-      el('div', { class: 'part-name' }, '取得方式'),
-      el('ul', { class: 'drops' }, ...rows.map(([head, note]) =>
-        el('li', null, el('div', null, el('span', { text: head }), el('div', { class: 'where', text: note }))))));
+    shared.busy = false;
+    shared.views.forEach((v) => { v.status(); v.render(); });
   }
-
-  function itemDetail(it) {
-    const box = el('div', null, detailHead(WFI18n.name(it.name), it.avail, it.name + '　' + (it.prime ? 'Prime 版' : '原版') + (it.rd ? '　引入 ' + it.rd : '')));
-    if (it.res.length) {
-      box.append(el('div', { class: 'mats' }, el('span', { class: 'muted', text: '製作素材：' }),
-        ...it.res.map((r) => el('span', { class: 'chip', title: r.name, text: WFI18n.name(r.name) + ' × ' + r.n }))));
-    }
-    const acq = acquisition(it);
-    if (acq) box.append(acq);
-    if (it.parts.length) it.parts.forEach((c) => box.append(partRow(c, !!acq)));
-    else box.append(el('div', { class: 'empty', text: '沒有藍圖部件，只需要上面的素材。' }));
-    return box;
-  }
-
-  /** 同任務類型、輪次、機率的來源合併成一列，底下列出有哪些星球／節點 */
-  function groupSources(list) {
-    const groups = new Map();
-    for (const [label, rot, chance, stage] of list) {
-      const m = WFI18n.mission(label);
-      const mode = m ? m.mode : WFI18n.source(label);
-      const head = mode + (rot ? '，輪次 ' + rot : '') + (stage ? '（' + WFI18n.stage(stage) + '）' : '');
-      const key = head + '|' + chance;
-      let g = groups.get(key);
-      if (!g) groups.set(key, (g = { head, mode, rot, chance, where: [] }));
-      if (m) g.where.push(m.where);
-    }
-    return [...groups.values()];
-  }
-
-  // 「從哪裡獲得」的篩選與排序（換遺物時保留；任務類型不在該遺物的來源裡就退回「全部」）
-  const whereOpt = { mode: '', rot: '', sort: 'desc' };
-
-  function relicWhere(r) {
-    if (!r.sources.length) {
-      return el('div', { class: 'none', text: '目前沒有任務或賞金會掉落這個遺物（入庫中）。可留意 Varzia 限時販售。' });
-    }
-    const all = groupSources(r.sources);
-    const modes = [...new Set(all.map((g) => g.mode))].sort((a, b) => a.localeCompare(b, 'zh-TW'));
-    const rots = [...new Set(all.map((g) => g.rot).filter(Boolean))].sort();
-    if (!modes.includes(whereOpt.mode)) whereOpt.mode = '';
-    if (!rots.includes(whereOpt.rot)) whereOpt.rot = '';
-
-    const list = el('div');
-    const draw = () => {
-      const sign = whereOpt.sort === 'asc' ? 1 : -1;
-      const rows = all
-        .filter((g) => (!whereOpt.mode || g.mode === whereOpt.mode) && (!whereOpt.rot || g.rot === whereOpt.rot))
-        .sort((a, b) => sign * (a.chance - b.chance) || a.head.localeCompare(b.head, 'zh-TW'));
-      list.replaceChildren(rows.length
-        ? el('ul', { class: 'drops' }, ...rows.map((g) =>
-          el('li', null,
-            el('div', null, el('span', { text: g.head }),
-              g.where.length ? el('div', { class: 'where', text: g.where.join('、') }) : null),
-            el('span', { class: 'chance', text: g.chance + '%' }))))
-        : el('div', { class: 'none', text: '沒有符合的來源' }));
-    };
-
-    const select = (label, key, options) => {
-      const sel = el('select', null, ...options.map(([v, t]) => el('option', { value: v, text: t })));
-      sel.value = whereOpt[key];
-      sel.addEventListener('change', () => { whereOpt[key] = sel.value; draw(); });
-      return el('label', { class: 'field' }, el('span', { text: label }), sel);
-    };
-    const bar = el('div', { class: 'where-bar' },
-      select('任務類型', 'mode', [['', '全部'], ...modes.map((m) => [m, m])]),
-      rots.length ? select('輪次', 'rot', [['', '全部'], ...rots.map((x) => [x, '輪次 ' + x])]) : null,
-      select('機率排序', 'sort', [['desc', '高 → 低'], ['asc', '低 → 高']]));
-    draw();
-    return el('div', null, bar, list);
-  }
-
-  /** 遺物精煉的四個選項（單選，一次只會有一個被選）；跟上方 #refine 下拉選單同步 */
-  function refineRadios(current) {
-    const box = el('div', { class: 'refine-radios', role: 'radiogroup', 'aria-label': '遺物精煉' },
-      ...WFRelics.STATES.map((st, i) => {
-        const input = el('input', { type: 'radio', name: 'refineRadio', value: String(i) });
-        input.checked = i === current;
-        return el('label', { class: 'check' }, input, WFI18n.refine(st));
-      }));
-    box.addEventListener('change', (e) => {
-      $('refine').value = e.target.value;
-      renderRelics();
-    });
-    return box;
-  }
-
-  function relicDetail(r) {
-    const refine = Number($('refine').value);
-    const rows = r.rewards.slice().sort((a, b) => a.rarity - b.rarity || b.chance[refine] - a.chance[refine]);
-    return el('div', null, detailHead(WFI18n.relic(r.name), r.avail, r.name),
-      el('div', { class: 'part-row' },
-        el('div', { class: 'part-name' }, '內容物', el('small', { text: WFI18n.refine(WFRelics.STATES[refine]) + '的機率' }), refineRadios(refine)),
-        el('ul', { class: 'rw' }, ...rows.map((w) =>
-          el('li', null,
-            el('span', { class: 'rar r' + w.rarity, text: RARITY[w.rarity] }),
-            el('span', { title: w.full, text: WFI18n.name(w.full) }),
-            el('span', { class: 'chance', text: w.chance[refine] + '%' }))))),
-      el('div', { class: 'part-row' },
-        el('div', { class: 'part-name' }, '從哪裡獲得', el('small', { text: '任務／賞金掉落' })),
-        relicWhere(r)));
-  }
-
-  function renderDetail() {
-    if (detail.kind === 'relic') {
-      const r = relicIndex.relicByName.get(detail.name);
-      return r ? relicDetail(r) : null;
-    }
-    const it = relicIndex.byName.get(detail.name);
-    return it ? itemDetail(it) : null;
-  }
-
-  function renderRelics() {
-    if (!relicIndex) return;
-    // 分類那一排：戰甲／武器是 Prime／原版，遺物是古紀／中紀／前紀／後紀
-    const isRelic = $('cat').value === 'relic';
-    $('subChecks').hidden = isRelic;
-    $('tierChecks').hidden = !isRelic;
-    $('sortField').hidden = isRelic; // 排序只有戰甲、武器有
-    const node = (detail && renderDetail()) || (detail = null, renderGrid());
-    $('results').replaceChildren(node);
-    // 遺物精煉只影響 Prime 戰甲／武器詳細頁裡各遺物的機率，只在那個畫面顯示
-    const it = detail && detail.kind === 'item' ? relicIndex.byName.get(detail.name) : null;
-    $('refineField').hidden = !(it && it.prime);
-  }
-
-  $('results').addEventListener('click', (e) => {
-    const tile = e.target.closest('.tile');
-    const link = e.target.closest('.link');
-    if (tile) {
-      gridScroll = window.scrollY;
-      trail = [];
-      detail = { kind: tile.dataset.kind, name: tile.dataset.name };
-      renderRelics();
-      window.scrollTo(0, 0);
-    } else if (link) {
-      trail.push({ detail, scroll: window.scrollY });
-      detail = { kind: 'relic', name: link.dataset.relic };
-      renderRelics();
-      window.scrollTo(0, 0);
-    } else if (e.target.closest('.back')) {
-      const prev = trail.pop();
-      detail = prev ? prev.detail : null;
-      renderRelics();
-      window.scrollTo(0, prev ? prev.scroll : gridScroll);
-    }
-  });
-
-  // 換類別／分類／搜尋＝回到清單；精煉與「只顯示可獲取」留在目前畫面
-  const toList = () => { detail = null; trail = []; renderRelics(); };
-  $('cat').addEventListener('change', toList);
 
   /**
-   * 「全部」與各選項互斥：點全部＝其餘取消；點其餘＝全部只在「全勾或全不勾」時才勾
-   * （戰甲／武器的 Prime、原版，和遺物的四個等級都用這個規則）
+   * 建立一個查詢頁籤。mode = 'prime'（遺物頁籤）或 'base'（取得方式頁籤）。
+   * 控制項用 data-r 找，兩個頁籤沒有的控制項（遺物等級、精煉…）就是 null，相關功能自動略過。
    */
-  function bindCheckGroup(all, boxes) {
-    [all, ...boxes].forEach((box) => box.addEventListener('change', () => {
-      if (box === all) boxes.forEach((b) => { b.checked = false; });
-      const on = boxes.filter((b) => b.checked).length;
-      all.checked = box === all || on === 0 || on === boxes.length;
-      toList();
-    }));
+  function createBrowser(panel, mode, placeholder) {
+    const prime = mode === 'prime';
+    const ui = {};
+    panel.querySelectorAll('[data-r]').forEach((n) => { ui[n.dataset.r] = n; });
+    const tierBoxes = ui.tiers ? [...ui.tiers.querySelectorAll('input[data-tier]')] : [];
+    let query = '';
+    let detail = null; // 目前打開的項目：{ kind: 'item' | 'relic', name }
+    let trail = []; // 從部件點進遺物時，記下上一頁，按返回才回得去：[{ detail, scroll }]
+    let gridScroll = 0;
+    // 「從哪裡獲得」的篩選與排序（換遺物時保留；任務類型不在該遺物的來源裡就退回「全部」）
+    const whereOpt = { mode: '', rot: '', sort: 'desc' };
+
+    const refineNow = () => (ui.refine ? Number(ui.refine.value) : 0);
+    const onlyAvail = () => !!(ui.onlyAvail && ui.onlyAvail.checked);
+    const isRelicCat = () => ui.cat.value === 'relic';
+
+    function status() {
+      const box = ui.status;
+      if (shared.busy) { box.textContent = '載入資料中…'; return; }
+      if (shared.error) { box.textContent = '載入失敗：' + shared.error + '（請確認網路後按「重新整理資料」）'; return; }
+      if (!shared.data) return;
+      const when = '資料更新於 ' + new Date(shared.data.ts).toLocaleString('zh-TW', { hour12: false });
+      let what;
+      if (prime) {
+        const avail = shared.data.relics.filter((r) => r[1]).length;
+        what = '共 ' + shared.data.relics.length + ' 個遺物，其中 ' + avail + ' 個目前可獲取';
+      } else {
+        const base = shared.index.items.filter((it) => !it.prime);
+        what = '共 ' + base.filter((it) => it.kind === 'frame').length + ' 個原版戰甲、' + base.filter((it) => it.kind === 'weapon').length + ' 個原版武器';
+      }
+      box.textContent = when + '　' + what + (shared.stale ? '（連線失敗，顯示舊資料）' : '');
+    }
+
+    /* ── 方格清單 ── */
+
+    /** 勾了幾個等級；全部勾或都沒勾＝不篩（回傳 null） */
+    function checkedTiers() {
+      const on = tierBoxes.filter((b) => b.checked);
+      return on.length && on.length < tierBoxes.length ? new Set(on.map((b) => b.dataset.tier)) : null;
+    }
+
+    function gridEntries() {
+      const idx = shared.index;
+      const q = query.trim().toLowerCase();
+      const only = onlyAvail();
+      const hit = (en) => en.toLowerCase().includes(q) || WFI18n.name(en).toLowerCase().includes(q); // 中英文都能搜
+      if (isRelicCat()) {
+        const tiers = checkedTiers();
+        return idx.relics
+          .filter((r) => (!only || r.avail) && (!tiers || tiers.has(r.name.split(' ')[0])) &&
+            (!q || r.name.toLowerCase().includes(q) || WFI18n.relic(r.name).toLowerCase().includes(q) ||
+              r.rewards.some((w) => hit(w.full))))
+          .map((r) => ({ kind: 'relic', name: r.name, ok: r.avail }));
+      }
+      return idx.items
+        .filter((it) => it.prime === prime && it.kind === ui.cat.value && (!only || it.avail) && (!q || hit(it.name)))
+        .map((it) => ({ kind: 'item', name: it.name, ok: it.avail, rd: it.rd }))
+        .sort(byDate());
+    }
+
+    /** 排序：預設照名稱（清單本來的順序）；新到舊／舊到新依引入日期，同日再依名稱 */
+    function byDate() {
+      const s = ui.sort ? ui.sort.value : '';
+      if (!s) return () => 0;
+      const sign = s === 'new' ? -1 : 1;
+      return (a, b) => sign * (a.rd || '').localeCompare(b.rd || '') || a.name.localeCompare(b.name);
+    }
+
+    function renderGrid() {
+      const list = gridEntries();
+      if (!list.length) return el('div', { class: 'empty', text: '找不到符合的項目。' });
+      // 原版一律可獲取，不用標示；遺物與 Prime 標「可獲取／入庫中」
+      const tiles = el('div', { class: 'tiles' + (isRelicCat() ? ' relic' : '') },
+        ...list.map((e) => el('button', { type: 'button', class: 'tile ' + (e.ok ? 'ok' : 'off'), title: e.name + (e.rd ? '　' + e.rd : ''), 'data-kind': e.kind, 'data-name': e.name },
+          el('b', { text: e.kind === 'relic' ? WFI18n.relic(e.name) : WFI18n.name(e.name) }),
+          prime ? el('small', { text: e.ok ? '可獲取' : '入庫中' }) : null)));
+      return el('div', null, el('div', { class: 'muted count', text: '共 ' + list.length + ' 個，點選查看內容' }), tiles);
+    }
+
+    /* ── 詳細頁 ── */
+    function detailHead(title, ok, note) {
+      return el('div', { class: 'detail-head' },
+        el('button', { type: 'button', class: 'btn back', text: '← 返回' }),
+        el('h2', { text: title }),
+        prime ? el('span', { class: 'badge ' + (ok ? 'ok' : 'off'), text: ok ? '可獲取' : '入庫中無法獲取' }) : null,
+        note ? el('span', { class: 'muted', text: note }) : null);
+    }
+
+    function relicSources(full) {
+      const list = WFRelics.sources(shared.data, full, refineNow(), onlyAvail());
+      if (!list.length) return el('div', { class: 'none', text: '沒有符合的來源遺物' });
+      return el('ul', { class: 'src' }, ...list.map((s) =>
+        el('li', { class: s.avail ? '' : 'vaulted' },
+          el('span', { class: 'rar r' + s.rarity, text: RARITY[s.rarity] }),
+          el('button', { type: 'button', class: 'link', title: s.name + '：看這顆遺物從哪裡獲得', 'data-relic': s.name, text: WFI18n.relic(s.name) }),
+          el('span', { class: 'chance', text: s.chance + '%' }),
+          el('span', { class: 'state', text: s.avail ? '可獲取' : '入庫中無法獲取' }))));
+    }
+
+    function dropSources(c, acq) {
+      if (!c.drops || !c.drops.length) {
+        return el('div', { class: 'none', text: acq ? '不是掉落取得，請看上方「取得方式」' : '沒有掉落資料（可能是市場購買、氏族研究室或任務獎勵取得）' });
+      }
+      const ul = el('ul', { class: 'drops' }, ...c.drops.map((d) =>
+        el('li', null,
+          el('div', null, el('span', { text: WFI18n.source(d[0]) }),
+            WFI18n.enemyAt(d[0]) ? el('div', { class: 'where', text: '出現在：' + WFI18n.enemyAt(d[0]) }) : null),
+          el('span', { class: 'chance', text: d[1] + '%' }))));
+      if (c.total > c.drops.length) {
+        ul.append(el('li', null, el('span', { class: 'more', text: '另有 ' + (c.total - c.drops.length) + ' 個掉落地點，只列出機率最高的 ' + c.drops.length + ' 個' })));
+      }
+      return ul;
+    }
+
+    function partRow(c, acq) {
+      // Prime 部件用官方全名；原版部件只有泛稱（槍管、藍圖…）
+      const en = c.full || c.name;
+      const name = el('div', { class: 'part-name', title: en }, c.full ? WFI18n.name(c.full) : WFI18n.part(c.name));
+      if (c.n > 1) name.append(el('small', { text: '× ' + c.n }));
+      let src;
+      if (c.full) src = relicSources(c.full);
+      else if (!prime) src = dropSources(c, acq);
+      else src = el('div', { class: 'none', text: '遺物資料裡沒有這個部件（可能只從 Prime Access 取得）' });
+      return el('div', { class: 'part-row' }, name, src);
+    }
+
+    /** 原版的取得方式：巫妖武器、氏族研究（哪個實驗室、前置研究）與商店價格 */
+    function acquisition(it) {
+      const rows = [];
+      // Kuva／Tenet 武器：不是掉落也不是研究，是從巫妖／姐妹身上拿的
+      if (/^Kuva /.test(it.name)) rows.push(['赤毒巫妖', '從赤毒巫妖身上獲得']);
+      if (/^Tenet /.test(it.name)) rows.push(['Parvos 姐妹', '從 Parvos 姐妹身上獲得']);
+      const rs = WFI18n.research(it.name);
+      if (rs) {
+        const notes = [];
+        if (rs.need) notes.push('要先研究：' + rs.need);
+        if (rs.rank) notes.push('需要氏族等級 ' + rs.rank);
+        notes.push('研究完成後可在道場購買藍圖');
+        rows.push(['氏族研究：' + rs.lab + '（氏族道場）', notes.join('；')]);
+      }
+      const buy = [];
+      if (!rs && it.bp) buy.push('藍圖 ' + fmt(it.bp) + ' 星幣');
+      if (it.mk) buy.push((it.kind === 'frame' ? '戰甲' : '成品武器') + '可用 ' + fmt(it.mk) + ' 白金直購');
+      if (buy.length) rows.push(['商店', buy.join('；')]);
+      if (!rows.length) return null;
+      return el('div', { class: 'part-row' },
+        el('div', { class: 'part-name' }, '取得方式'),
+        el('ul', { class: 'drops' }, ...rows.map(([head, note]) =>
+          el('li', null, el('div', null, el('span', { text: head }), el('div', { class: 'where', text: note }))))));
+    }
+
+    function itemDetail(it) {
+      const box = el('div', null, detailHead(WFI18n.name(it.name), it.avail, it.name + (it.rd ? '　引入 ' + it.rd : '')));
+      if (it.res.length) {
+        box.append(el('div', { class: 'mats' }, el('span', { class: 'muted', text: '製作素材：' }),
+          ...it.res.map((r) => el('span', { class: 'chip', title: r.name, text: WFI18n.name(r.name) + ' × ' + r.n }))));
+      }
+      const acq = prime ? null : acquisition(it);
+      if (acq) box.append(acq);
+      if (it.parts.length) it.parts.forEach((c) => box.append(partRow(c, !!acq)));
+      else box.append(el('div', { class: 'empty', text: '沒有藍圖部件，只需要上面的素材。' }));
+      return box;
+    }
+
+    /** 同任務類型、輪次、機率的來源合併成一列，底下列出有哪些星球／節點 */
+    function groupSources(list) {
+      const groups = new Map();
+      for (const [label, rot, chance, stage] of list) {
+        const m = WFI18n.mission(label);
+        const mode = m ? m.mode : WFI18n.source(label);
+        const head = mode + (rot ? '，輪次 ' + rot : '') + (stage ? '（' + WFI18n.stage(stage) + '）' : '');
+        const key = head + '|' + chance;
+        let g = groups.get(key);
+        if (!g) groups.set(key, (g = { head, mode, rot, chance, where: [] }));
+        if (m) g.where.push(m.where);
+      }
+      return [...groups.values()];
+    }
+
+    function relicWhere(r) {
+      if (!r.sources.length) {
+        return el('div', { class: 'none', text: '目前沒有任務或賞金會掉落這個遺物（入庫中）。可留意 Varzia 限時販售。' });
+      }
+      const all = groupSources(r.sources);
+      const modes = [...new Set(all.map((g) => g.mode))].sort((a, b) => a.localeCompare(b, 'zh-TW'));
+      const rots = [...new Set(all.map((g) => g.rot).filter(Boolean))].sort();
+      if (!modes.includes(whereOpt.mode)) whereOpt.mode = '';
+      if (!rots.includes(whereOpt.rot)) whereOpt.rot = '';
+
+      const list = el('div');
+      const draw = () => {
+        const sign = whereOpt.sort === 'asc' ? 1 : -1;
+        const rows = all
+          .filter((g) => (!whereOpt.mode || g.mode === whereOpt.mode) && (!whereOpt.rot || g.rot === whereOpt.rot))
+          .sort((a, b) => sign * (a.chance - b.chance) || a.head.localeCompare(b.head, 'zh-TW'));
+        list.replaceChildren(rows.length
+          ? el('ul', { class: 'drops' }, ...rows.map((g) =>
+            el('li', null,
+              el('div', null, el('span', { text: g.head }),
+                g.where.length ? el('div', { class: 'where', text: g.where.join('、') }) : null),
+              el('span', { class: 'chance', text: g.chance + '%' }))))
+          : el('div', { class: 'none', text: '沒有符合的來源' }));
+      };
+
+      const select = (label, key, options) => {
+        const sel = el('select', null, ...options.map(([v, t]) => el('option', { value: v, text: t })));
+        sel.value = whereOpt[key];
+        sel.addEventListener('change', () => { whereOpt[key] = sel.value; draw(); });
+        return el('label', { class: 'field' }, el('span', { text: label }), sel);
+      };
+      const bar = el('div', { class: 'where-bar' },
+        select('任務類型', 'mode', [['', '全部'], ...modes.map((m) => [m, m])]),
+        rots.length ? select('輪次', 'rot', [['', '全部'], ...rots.map((x) => [x, '輪次 ' + x])]) : null,
+        select('機率排序', 'sort', [['desc', '高 → 低'], ['asc', '低 → 高']]));
+      draw();
+      return el('div', null, bar, list);
+    }
+
+    /** 遺物精煉的四個選項（單選，一次只會有一個被選）；跟上方「遺物精煉」下拉選單同步 */
+    function refineRadios(current) {
+      const box = el('div', { class: 'refine-radios', role: 'radiogroup', 'aria-label': '遺物精煉' },
+        ...WFRelics.STATES.map((st, i) => {
+          const input = el('input', { type: 'radio', name: 'refineRadio', value: String(i) });
+          input.checked = i === current;
+          return el('label', { class: 'check' }, input, WFI18n.refine(st));
+        }));
+      box.addEventListener('change', (e) => {
+        ui.refine.value = e.target.value;
+        render();
+      });
+      return box;
+    }
+
+    function relicDetail(r) {
+      const refine = refineNow();
+      const rows = r.rewards.slice().sort((a, b) => a.rarity - b.rarity || b.chance[refine] - a.chance[refine]);
+      return el('div', null, detailHead(WFI18n.relic(r.name), r.avail, r.name),
+        el('div', { class: 'part-row' },
+          el('div', { class: 'part-name' }, '內容物', el('small', { text: WFI18n.refine(WFRelics.STATES[refine]) + '的機率' }), refineRadios(refine)),
+          el('ul', { class: 'rw' }, ...rows.map((w) =>
+            el('li', null,
+              el('span', { class: 'rar r' + w.rarity, text: RARITY[w.rarity] }),
+              el('span', { title: w.full, text: WFI18n.name(w.full) }),
+              el('span', { class: 'chance', text: w.chance[refine] + '%' }))))),
+        el('div', { class: 'part-row' },
+          el('div', { class: 'part-name' }, '從哪裡獲得', el('small', { text: '任務／賞金掉落' })),
+          relicWhere(r)));
+    }
+
+    function renderDetail() {
+      if (detail.kind === 'relic') {
+        const r = shared.index.relicByName.get(detail.name);
+        return r ? relicDetail(r) : null;
+      }
+      const it = shared.index.byName.get(detail.name);
+      return it ? itemDetail(it) : null;
+    }
+
+    function render() {
+      if (!shared.index) return;
+      // 遺物等級只在「遺物」類別出現；排序只有戰甲、武器有
+      if (ui.tiers) ui.tiers.hidden = !isRelicCat();
+      if (ui.sortField) ui.sortField.hidden = isRelicCat();
+      const node = (detail && renderDetail()) || (detail = null, renderGrid());
+      ui.results.replaceChildren(node);
+      // 遺物精煉只影響 Prime 戰甲／武器詳細頁裡各遺物的機率，只在那個畫面顯示
+      if (ui.refineField) {
+        const it = detail && detail.kind === 'item' ? shared.index.byName.get(detail.name) : null;
+        ui.refineField.hidden = !(it && it.prime);
+      }
+    }
+
+    ui.results.addEventListener('click', (e) => {
+      const tile = e.target.closest('.tile');
+      const link = e.target.closest('.link');
+      if (tile) {
+        gridScroll = window.scrollY;
+        trail = [];
+        detail = { kind: tile.dataset.kind, name: tile.dataset.name };
+        render();
+        window.scrollTo(0, 0);
+      } else if (link) {
+        trail.push({ detail, scroll: window.scrollY });
+        detail = { kind: 'relic', name: link.dataset.relic };
+        render();
+        window.scrollTo(0, 0);
+      } else if (e.target.closest('.back')) {
+        const prev = trail.pop();
+        detail = prev ? prev.detail : null;
+        render();
+        window.scrollTo(0, prev ? prev.scroll : gridScroll);
+      }
+    });
+
+    // 換類別／分類／搜尋／排序＝回到清單；精煉與「只顯示可獲取」留在目前畫面
+    const toList = () => { detail = null; trail = []; render(); };
+    ui.cat.addEventListener('change', toList);
+    if (ui.sort) ui.sort.addEventListener('change', toList);
+    if (ui.refine) ui.refine.addEventListener('change', render);
+    if (ui.onlyAvail) ui.onlyAvail.addEventListener('change', render);
+    ui.reload.addEventListener('click', () => loadShared(true));
+
+    /* 遺物等級：「全部」與各等級互斥；點其餘時，「全部」只在全勾或全不勾時才勾 */
+    if (ui.tierAll) {
+      [ui.tierAll, ...tierBoxes].forEach((box) => box.addEventListener('change', () => {
+        if (box === ui.tierAll) tierBoxes.forEach((b) => { b.checked = false; });
+        const on = tierBoxes.filter((b) => b.checked).length;
+        ui.tierAll.checked = box === ui.tierAll || on === 0 || on === tierBoxes.length;
+        toList();
+      }));
+    }
+
+    const view = {
+      placeholder,
+      get query() { return query; },
+      setQuery(q) { query = q; toList(); },
+      start() { if (!shared.data && !shared.busy) loadShared(false); },
+      status,
+      render,
+    };
+    shared.views.push(view);
+    return view;
   }
-  bindCheckGroup($('subAll'), [$('subPrime'), $('subBase')]);
-  bindCheckGroup($('tierAll'), tierBoxes);
-  $('q').addEventListener('input', toList);
-  $('sort').addEventListener('change', toList);
-  $('refine').addEventListener('change', renderRelics);
-  $('onlyAvail').addEventListener('change', renderRelics);
+
+  const browsers = {
+    relics: createBrowser($('tabRelics'), 'prime', '輸入中文或英文名稱，例如 Mag Prime、古紀 A1、Forma'),
+    acquire: createBrowser($('tabAcquire'), 'base', '輸入中文或英文名稱，例如 Mag、螺釘步槍'),
+  };
+  let activeBrowser = null;
+  $('q').addEventListener('input', () => { if (activeBrowser) activeBrowser.setQuery($('q').value); });
 
   /* ───────────────────────── 啟動 ───────────────────────── */
-  let startTab = 0;
-  try { startTab = Number(localStorage.getItem('wf.tab')) || 0; } catch (e) { /* ignore */ }
-  selectTab(startTab >= 0 && startTab < tabs.length ? startTab : 0);
+  // 記住上次的頁籤。舊版存的是序號（0 夜靈、1 遺物、2 巫妖、3 賦能），換成名稱
+  let startTab = 'Cetus';
+  try {
+    const v = localStorage.getItem('wf.tab') || '';
+    startTab = /^\d$/.test(v) ? ['Cetus', 'Relics', 'Lich', 'Arcanes'][Number(v)] || 'Cetus' : v;
+  } catch (e) { /* ignore */ }
+  selectTab(TABS.includes(startTab) ? startTab : 'Cetus');
 
   // 網頁版：註冊 service worker（可離線開啟、可加到主畫面）。exe 是 file:// 不適用
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
