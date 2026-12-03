@@ -149,6 +149,7 @@
     'Captain Vor': 'Vor 上尉',
     'Janus Captain Vor': 'Janus Vor 上尉',
     'Antivirus Bounty': '防毒賞金',
+    Arbitrations: '仲裁',
 
     /* 賦能的取得來源。官方 PublicExport 沒有敵人、集團階級的譯名，以下是從同名物品的官方譯名推得：
      * 夜靈＝「夜靈兆力使可動式模型」等、夜羽階級＝「夜羽微塵紋章」等（Vox Solaris 的 Instrument 是「密探」，

@@ -8,7 +8,7 @@
   const API = 'https://api.warframestat.us/';
   const WEAPON_CATS = ['Primary', 'Secondary', 'Melee', 'Arch-Gun', 'Arch-Melee'];
   const DROP_KEEP = 12; // 原版部件只留機率最高的幾個掉落地點
-  const CACHE_KEY = 'wf.relicdata.v5';
+  const CACHE_KEY = 'wf.relicdata.v6'; // v6：武器多存類型（主武器、副武器…）
   const CACHE_TTL = 12 * 3600 * 1000;
 
   const STATES = ['Intact', 'Exceptional', 'Flawless', 'Radiant'];
@@ -84,7 +84,7 @@
         const top = drops.slice().sort((a, b) => b.chance - a.chance).slice(0, DROP_KEEP);
         return { name: c.name, n, drops: top.map((d) => [d.location, d.chance]), total: drops.length };
       });
-      out.push({ name: x.name, kind, prime, comps, mk: x.marketCost || 0, bp: x.bpCost || 0, rd: (x.introduced && x.introduced.date) || x.releaseDate || '' }); // 商店：白金直購價、藍圖星幣價
+      out.push({ name: x.name, kind, wt: kind === 'weapon' ? x.category : '', prime, comps, mk: x.marketCost || 0, bp: x.bpCost || 0, rd: (x.introduced && x.introduced.date) || x.releaseDate || '' }); // 商店：白金直購價、藍圖星幣價
     };
     frames.filter((x) => x.type === 'Warframe').forEach((x) => add(x, 'frame'));
     weapons.filter((x) => WEAPON_CATS.includes(x.category) && x.type !== 'Zaw Component').forEach((x) => add(x, 'weapon'));
@@ -195,7 +195,7 @@
       const parts = it.comps.filter((c) => !c.res);
       const res = it.comps.filter((c) => c.res);
       const avail = !it.prime || (parts.length > 0 && parts.every((c) => c.full && sources(data, c.full, 0, true).length > 0));
-      return { name: it.name, kind: it.kind, prime: it.prime, parts, res, avail, mk: it.mk || 0, bp: it.bp || 0, rd: it.rd || '' };
+      return { name: it.name, kind: it.kind, wt: it.wt || '', prime: it.prime, parts, res, avail, mk: it.mk || 0, bp: it.bp || 0, rd: it.rd || '' };
     });
     items.sort((a, b) => a.name.localeCompare(b.name));
 

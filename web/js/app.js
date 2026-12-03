@@ -373,6 +373,7 @@
       const idx = shared.index;
       const q = query.trim().toLowerCase();
       const only = onlyAvail();
+      const wt = ui.wt && ui.cat.value === 'weapon' ? ui.wt.value : ''; // 武器類型（取得方式頁籤才有）
       const hit = (en) => en.toLowerCase().includes(q) || WFI18n.name(en).toLowerCase().includes(q); // 中英文都能搜
       if (isRelicCat()) {
         const tiers = checkedTiers();
@@ -383,7 +384,7 @@
           .map((r) => ({ kind: 'relic', name: r.name, ok: r.avail }));
       }
       return idx.items
-        .filter((it) => it.prime === prime && it.kind === ui.cat.value && (!only || it.avail) && (!q || hit(it.name)))
+        .filter((it) => it.prime === prime && it.kind === ui.cat.value && (!wt || it.wt === wt) && (!only || it.avail) && (!q || hit(it.name)))
         .map((it) => ({ kind: 'item', name: it.name, ok: it.avail, rd: it.rd }))
         .sort(byDate());
     }
@@ -591,6 +592,7 @@
       // 遺物等級只在「遺物」類別出現；排序只有戰甲、武器有
       if (ui.tiers) ui.tiers.hidden = !isRelicCat();
       if (ui.sortField) ui.sortField.hidden = isRelicCat();
+      if (ui.wtField) ui.wtField.hidden = ui.cat.value !== 'weapon';
       const node = (detail && renderDetail()) || (detail = null, renderGrid());
       ui.results.replaceChildren(node);
       // 遺物精煉只影響 Prime 戰甲／武器詳細頁裡各遺物的機率，只在那個畫面顯示
@@ -626,6 +628,7 @@
     const toList = () => { detail = null; trail = []; render(); };
     ui.cat.addEventListener('change', toList);
     if (ui.sort) ui.sort.addEventListener('change', toList);
+    if (ui.wt) ui.wt.addEventListener('change', toList);
     if (ui.refine) ui.refine.addEventListener('change', render);
     if (ui.onlyAvail) ui.onlyAvail.addEventListener('change', render);
     ui.reload.addEventListener('click', () => loadShared(true));
