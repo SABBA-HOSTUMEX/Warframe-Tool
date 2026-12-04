@@ -55,17 +55,30 @@
   const tag = (f) => (W.modeOf(f) === 'normal' ? '' : MODE_ZH[W.modeOf(f)]);
 
   /* ── 抓資料與提醒 ── */
-  async function getJson(kind) {
-    const res = await fetch(API + kind, { cache: 'no-store' });
+  async function getJson(url) {
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
+  }
+
+  /* API 偶爾會對單項端點回 404「No such worldstate field」，而且被 CDN 快取約 2 分鐘；
+   * 這時改抓整包世界狀態（/pc，約 170 KB）取出裂縫與入侵 */
+  async function fetchWorld() {
+    const list = (x) => { if (!Array.isArray(x)) throw new Error('bad data'); return x; };
+    try {
+      const [f, i] = await Promise.all([getJson(API + 'fissures'), getJson(API + 'invasions')]);
+      return [list(f), list(i)];
+    } catch (e) {
+      const all = await getJson(API.slice(0, -1));
+      return [list(all.fissures), list(all.invasions)];
+    }
   }
 
   async function poll() {
     if (data.loading) return;
     data.loading = true;
     try {
-      const [fissures, invasions] = await Promise.all([getJson('fissures'), getJson('invasions')]);
+      const [fissures, invasions] = await fetchWorld();
       Object.assign(data, { fissures, invasions, ts: Date.now(), failed: false });
       const a = W.newAlerts(state.seen, Date.now(), fissures, invasions, state.rules, watched());
       state.seen = a.seen;
