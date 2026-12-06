@@ -8,7 +8,7 @@
   const API = 'https://api.warframestat.us/';
   const WEAPON_CATS = ['Primary', 'Secondary', 'Melee', 'Arch-Gun', 'Arch-Melee'];
   const DROP_KEEP = 12; // 原版部件只留機率最高的幾個掉落地點
-  const CACHE_KEY = 'wf.relicdata.v6'; // v6：武器多存類型（主武器、副武器…）
+  const CACHE_KEY = 'wf.relicdata.v7'; // v7：Follie 的狩獵鋼韌之道掉落地點另外標示
   const CACHE_TTL = 12 * 3600 * 1000;
 
   const STATES = ['Intact', 'Exceptional', 'Flawless', 'Radiant'];
@@ -65,8 +65,33 @@
 
   const isRecipe = (c) => c.uniqueName != null && c.uniqueName.includes('/Recipes/');
 
+  /* 掉落表的「節點 (Extra)」是同一個節點的第二份表；api.warframestat.us 的部件掉落把「(Extra)」拿掉，
+   * 兩份變成地點一模一樣、只有機率不同。已確認第二份是鋼韌之道的節點列在這裡：
+   * Follie 的狩獵（Extra 表給 25 個 Atramentum，官方 Hotfix 42.0.2 寫明鋼韌之道是 25、一般是 15）。
+   * 其他「(Extra)」（九重天、Exta、Ropalolyst…）意思不同，不標示。 */
+  const STEEL_EXTRA = ['Venus/Vesper Relay'];
+
+  /** 掉落表 → Map('地點|物品|機率' → 加上 (Steel Path) 的地點) */
+  function steelLocations(tables) {
+    const out = new Map();
+    const root = (tables.find((t) => t && t.missionRewards) || {}).missionRewards || {};
+    for (const key of STEEL_EXTRA) {
+      const [planet, node] = key.split('/');
+      const m = root[planet] && root[planet][node + ' (Extra)'];
+      if (!m) continue;
+      const rewards = Array.isArray(m.rewards) ? { '': m.rewards } : m.rewards;
+      for (const rot in rewards) {
+        const tail = rot ? ', Rotation ' + rot : '';
+        const loc = key + ' (' + m.gameMode + ')';
+        rewards[rot].forEach((it) => out.set(loc + tail + '|' + it.itemName + '|' + it.chance, loc + ' (Steel Path)' + tail));
+      }
+    }
+    return out;
+  }
+
   /** 戰甲／武器 → 精簡項目。部件（藍圖）與素材分開；Prime 部件記遺物表裡的全名，原版部件記掉落地點。 */
-  function compactItems(frames, weapons, parts) {
+  function compactItems(frames, weapons, parts, steel) {
+    const loc = (d) => steel.get(d.location + '|' + d.type + '|' + d.chance) || d.location;
     const out = [];
     const seen = new Set();
     const add = (x, kind) => {
@@ -82,7 +107,7 @@
           return d ? { name: c.name, n, full: d.type } : { name: c.name, n };
         }
         const top = drops.slice().sort((a, b) => b.chance - a.chance).slice(0, DROP_KEEP);
-        return { name: c.name, n, drops: top.map((d) => [d.location, d.chance]), total: drops.length };
+        return { name: c.name, n, drops: top.map((d) => [loc(d), d.chance]), total: drops.length };
       });
       out.push({ name: x.name, kind, wt: kind === 'weapon' ? x.category : '', prime, comps, mk: x.marketCost || 0, bp: x.bpCost || 0, rd: (x.introduced && x.introduced.date) || x.releaseDate || '' }); // 商店：白金直購價、藍圖星幣價
     };
@@ -125,7 +150,7 @@
       r[1] = src[i] ? 1 : 0;
     });
 
-    return { ts: Date.now(), relics, parts, src, items: compactItems(raw.frames, raw.weapons, parts) };
+    return { ts: Date.now(), relics, parts, src, items: compactItems(raw.frames, raw.weapons, parts, steelLocations(raw.tables)) };
   }
 
   async function getJson(url, label) {
