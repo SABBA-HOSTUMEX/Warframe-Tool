@@ -48,3 +48,9 @@ test('invasion reward names', () => {
   assert.equal(I.name('Exilus Adapter Blueprint'), '特殊功能槽連接器 藍圖');
   assert.equal(I.name('Mutalist Alad V Nav Coordinate'), '異融 Alad V 導航座標');
 });
+
+test('渡域無盡鋼韌之道的節點（掉落表寫成「Endless: Tier 1 (Hard)」）也翻成中文，模式是鋼韌之道', () => {
+  assert.deepEqual({ ...I.mission('Duviri/Endless: Tier 1 (Hard) (Hard)') }, { where: '渡域/無盡：第 1 階', mode: '鋼韌之道' });
+  assert.deepEqual({ ...I.mission('Duviri/Endless: Repeated Rewards (Hard) (Hard)') }, { where: '渡域/無盡：重複獎勵', mode: '鋼韌之道' });
+  assert.deepEqual({ ...I.mission('Duviri/Endless: Tier 1 (Normal)') }, { where: '渡域/無盡：第 1 階', mode: '一般' });
+});

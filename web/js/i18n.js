@@ -416,6 +416,8 @@
   const part = (label) => PART[label] || W.n[label] || label;
 
   const node = (s) => {
+    // 渡域無盡的鋼韌之道節點，掉落表有的寫「Endless: Tier 1 (Hard)」、有的沒寫；模式另外標示，這裡拿掉後綴
+    s = s.replace(/^(Endless: .+) \(Hard\)$/, '$1');
     const e = /^Endless: Tier (\d+)$/.exec(s);
     if (e) return '無盡：第 ' + e[1] + ' 階';
     if (s === 'Endless: Repeated Rewards') return '無盡：重複獎勵'; // 渡域無盡打完所有階之後每輪的獎勵
