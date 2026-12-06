@@ -100,3 +100,19 @@ test('markSeen suppresses current matches', () => {
   const a = W.newAlerts(seen, now, [F()], [INV], rules, new Set(['Karak Wraith']));
   assert.equal(a.fissures.length + a.invasions.length, 0);
 });
+
+test('staleSince：還有沒過期的裂縫就是 0（資料正常）', () => {
+  assert.equal(W.staleSince([F({ activation: '2026-12-04T08:30:00Z' })], now), 0);
+});
+
+test('staleSince：全部裂縫都過期時，回傳最新一筆的開始時間（資料來源卡住）', () => {
+  const list = [
+    F({ activation: '2026-12-04T07:00:00Z', expiry: '2026-12-04T08:00:00Z' }),
+    F({ activation: '2026-12-04T07:30:00Z', expiry: '2026-12-04T08:50:00Z' }),
+  ];
+  assert.equal(W.staleSince(list, now), Date.parse('2026-12-04T07:30:00Z'));
+});
+
+test('staleSince：沒有資料時不判斷（0）', () => {
+  assert.equal(W.staleSince([], now), 0);
+});

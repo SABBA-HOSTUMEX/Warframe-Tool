@@ -14,7 +14,7 @@ const types = {
   '.svg': 'image/svg+xml',
 };
 
-// 跟 Netlify 的 web/_redirects 一樣：官方世界狀態沒有 CORS，由這裡轉接
+// 官方世界狀態沒有 CORS，本機由這裡轉接（用的是自己電腦的網路）
 const WORLDSTATE = 'https://api.warframe.com/cdn/worldState.php';
 
 http.createServer((req, res) => {

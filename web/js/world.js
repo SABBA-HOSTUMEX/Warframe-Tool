@@ -61,8 +61,9 @@
     return res.json();
   }
 
-  /* 優先用官方世界狀態（即時）：exe 由主程式代抓，網頁走同網域代理 /api/worldstate（Netlify _redirects、serve.js）。
-   * warframestat 曾經整整兩小時沒更新，所以只當備援 */
+  /* 優先用官方世界狀態（即時）：exe 由主程式代抓，本機 serve.js 走同網域代理 /api/worldstate。
+   * Netlify 網站沒有這條路徑（官方會擋雲端代理伺服器），會直接失敗改用 warframestat。
+   * warframestat 曾經整整兩小時沒更新，卡住時畫面會顯示「資料來源暫停更新」 */
   async function fetchOfficial() {
     const text = window.wfNative && window.wfNative.worldState
       ? await window.wfNative.worldState()
@@ -143,13 +144,16 @@
     let status = '載入中…';
     if (data.ts) status = data.failed ? '連線失敗，顯示 ' + clock(data.ts) + ' 的資料' : '資料更新於 ' + clock(data.ts, true);
     else if (data.failed) status = '載入失敗，稍後自動重試';
+    const stale = W.staleSince(data.fissures, Date.now());
+    if (stale) status = '資料來源暫停更新（最後資料 ' + clock(stale) + '），稍後自動重試';
+    const warn = data.failed || !!stale;
     const reload = el('button', { type: 'button', class: 'btn small', text: '重新整理' });
     reload.addEventListener('click', poll);
     return el('div', { class: 'w-head' },
       el('div', { class: 'chip-row w-views' },
         chip('裂縫', state.view === 'fissures', () => update(() => { state.view = 'fissures'; })),
         chip('入侵', state.view === 'invasions', () => update(() => { state.view = 'invasions'; }))),
-      el('span', { class: 'muted' + (data.failed ? ' w-warn' : ''), text: status }),
+      el('span', { class: 'muted' + (warn ? ' w-warn' : ''), text: status }),
       reload);
   }
 
@@ -202,7 +206,7 @@
           el('span', { class: 'muted', text: I.faction(x.enemy) }),
           tag(x) ? el('span', { class: 'w-tag ' + W.modeOf(x), text: tag(x) }) : el('span'),
           el('span', { class: 'w-left', 'data-exp': String(Date.parse(x.expiry)), text: left(Date.parse(x.expiry) - now) }))))))
-      : [el('div', { class: 'empty', text: data.ts ? '沒有符合的裂縫。' : '' })];
+      : [el('div', { class: 'empty', text: !data.ts ? '' : W.staleSince(data.fissures, now) ? '資料來源暫停更新，目前沒有可顯示的裂縫。' : '沒有符合的裂縫。' })];
 
     return el('div', null,
       el('div', { class: 'card filters' },

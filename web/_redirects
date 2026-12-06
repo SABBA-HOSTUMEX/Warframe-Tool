@@ -1,3 +1,0 @@
-# Netlify 代理：官方世界狀態沒有開放跨網域（CORS），改由同網域的 /api/worldstate 轉接。
-# 本機 serve.js 有同樣的路徑；exe 由主程式代抓（preload.js 的 wfNative.worldState）。
-/api/worldstate  https://api.warframe.com/cdn/worldState.php  200

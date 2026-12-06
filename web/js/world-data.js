@@ -86,5 +86,11 @@
   const markSeen = (seen, now, fissures, invasions, rules, watched) =>
     remember(pruned(seen, now), now, matching(now, fissures, invasions, rules, watched));
 
-  g.WFWorld = { TIERS, WATCH, modeOf, matchRule, groupFissures, rewardsOf, watchKeyOf, invasionMatches, newAlerts, markSeen };
+  /** 資料來源卡住的判斷：有裂縫但全部過期（遊戲裡隨時都有裂縫）→ 回傳最新一筆的開始時間；正常回傳 0 */
+  function staleSince(fissures, now) {
+    if (!fissures.length || fissures.some((f) => Date.parse(f.expiry) > now)) return 0;
+    return Math.max(...fissures.map((f) => Date.parse(f.activation) || 0));
+  }
+
+  g.WFWorld = { TIERS, WATCH, modeOf, matchRule, groupFissures, rewardsOf, watchKeyOf, invasionMatches, newAlerts, markSeen, staleSince };
 })(window);
