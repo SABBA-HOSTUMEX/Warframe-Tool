@@ -18,6 +18,8 @@ const FILES = [
   'js/arcanes-data.js',
   'js/arcanes.js',
   'js/notify.js',
+  'js/world-names.js',
+  'js/world-parse.js',
   'js/world-data.js',
   'js/world.js',
   'js/app.js',
@@ -40,7 +42,9 @@ self.addEventListener('activate', (e) => {
 // 網路優先（有網路就拿最新版），失敗再用快取，所以更新網站後使用者不會卡在舊版
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  // /api/ 是即時資料（官方世界狀態代理），不快取也不攔截
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   e.respondWith(
     fetch(req)
       .then((res) => {

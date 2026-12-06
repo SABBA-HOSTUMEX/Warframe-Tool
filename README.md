@@ -32,7 +32,7 @@
 
 **夜靈時鐘**：用電腦時間計算夜靈平原日夜（夜 50 分、晝 100 分），不需網路；啟動時會跟 api.warframestat.us 核對一次。勾選要預約的時段，選「提前 5 / 10 / 15 / 20 分鐘」，到時會跳通知、響聲、工作列閃爍（exe）。視窗要保持開著（可最小化）。
 
-**裂縫入侵**：目前遊戲裡的虛空裂縫與入侵（api.warframestat.us，每 60 秒更新）。裂縫可依遺物等級、一般／鋼韌之道／九重天風暴、任務類型篩選，剩餘時間即時倒數；按「用目前篩選建立提醒」，符合的新裂縫出現時會通知。入侵顯示雙方獎勵與進度，可勾選想等的獎勵（Orokin 反應器、Wraith／Vandal 武器等），出現時通知。網頁要開著才會提醒；同一個裂縫或入侵只提醒一次。
+**裂縫入侵**：目前遊戲裡的虛空裂縫與入侵（官方世界狀態，每 60 秒更新；官方抓不到時改用 api.warframestat.us）。裂縫可依遺物等級、一般／鋼韌之道／九重天風暴、任務類型篩選，剩餘時間即時倒數；按「用目前篩選建立提醒」，符合的新裂縫出現時會通知。入侵顯示雙方獎勵與進度，可勾選想等的獎勵（Orokin 反應器、Wraith／Vandal 武器等），出現時通知。網頁要開著才會提醒；同一個裂縫或入侵只提醒一次。
 
 **遺物**：遺物與 Prime 戰甲／武器。選 Prime 戰甲／武器 → 列出各部件與來源遺物（銅 → 銀 → 金，同稀有度機率高的在前，可切換精煉看機率）；點遺物 → 內容物與從哪些任務／賞金掉落。已入庫的標示「入庫中無法獲取」，可只顯示可獲取的。
 
@@ -49,4 +49,5 @@
 - 稀有度不用官方 `rarity` 欄位（它把 25.33% 標成 Uncommon），改用 Intact 機率判斷。
 - 「可獲取」＝遺物出現在任務／賞金／鑰匙掉落表。Varzia 限定販售不計入。
 - 巫妖武器、幻紋、戰甲屬性對照都手動維護在 `web/js/lich.js`（`SERIES`、`PROGENITOR`）。新巫妖武器在對應系列加一行 `['英文名', 類別]`，中文名稱自動帶入；新戰甲加到 `PROGENITOR` 對應屬性。幻紋譯名取自官方 PublicExport，屬性對照取自 Warframe Wiki。
+- 裂縫入侵：官方世界狀態 `api.warframe.com/cdn/worldState.php` 沒有開放跨網域，網頁經同網域代理 `/api/worldstate` 抓取（Netlify 用 `web/_redirects`，本機 `node serve.js` 內建），exe 由主程式代抓；直接用瀏覽器開 `index.html` 時沒有代理，會改用 api.warframestat.us。節點、任務類型、陣營、獎勵的代碼對照表（`web/js/world-names.js`）由 `node scripts/gen_world.js` 從 [WFCD warframe-worldstate-data](https://github.com/WFCD/warframe-worldstate-data) 產生，遊戲新增節點時重跑一次即可。
 - 賦能資料（`web/js/arcanes-data.js`）由 `python scripts/gen_arcanes.py` 產生，只需 Python 標準函式庫：名稱與效果取自官方 PublicExport 繁中／英文，分類與掉落取自 [WFCD warframe-items](https://github.com/WFCD/warframe-items)。DE 推出新賦能時重跑一次即可。掉落地點沿用 `i18n.js` 的翻譯，沒收錄的顯示英文。

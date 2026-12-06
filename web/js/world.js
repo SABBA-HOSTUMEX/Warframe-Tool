@@ -61,9 +61,24 @@
     return res.json();
   }
 
-  /* API 偶爾會對單項端點回 404「No such worldstate field」，而且被 CDN 快取約 2 分鐘；
+  /* 優先用官方世界狀態（即時）：exe 由主程式代抓，網頁走同網域代理 /api/worldstate（Netlify _redirects、serve.js）。
+   * warframestat 曾經整整兩小時沒更新，所以只當備援 */
+  async function fetchOfficial() {
+    const text = window.wfNative && window.wfNative.worldState
+      ? await window.wfNative.worldState()
+      : await (async () => {
+        const res = await fetch('api/worldstate', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })();
+    const { fissures, invasions } = WFWorldParse.parse(JSON.parse(text));
+    return [fissures, invasions];
+  }
+
+  /* 備援：warframestat 偶爾會對單項端點回 404「No such worldstate field」，而且被 CDN 快取約 2 分鐘；
    * 這時改抓整包世界狀態（/pc，約 170 KB）取出裂縫與入侵 */
   async function fetchWorld() {
+    try { return await fetchOfficial(); } catch (e) { /* 改用 warframestat */ }
     const list = (x) => { if (!Array.isArray(x)) throw new Error('bad data'); return x; };
     try {
       const [f, i] = await Promise.all([getJson(API + 'fissures'), getJson(API + 'invasions')]);

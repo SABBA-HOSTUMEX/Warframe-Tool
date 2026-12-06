@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell, net } = require('electron');
 const path = require('path');
 
 app.setAppUserModelId('com.local.warframe-tools'); // Windows 通知需要
@@ -41,6 +41,13 @@ app.on('second-instance', () => {
 
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => app.quit());
+
+// 官方世界狀態沒有 CORS，網頁（file://）抓不到，由主程式代抓後把文字傳回去
+ipcMain.handle('wf:worldstate', async () => {
+  const res = await net.fetch('https://api.warframe.com/cdn/worldState.php', { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.text();
+});
 
 ipcMain.on('wf:flash', () => {
   if (win && !win.isFocused()) win.flashFrame(true);
