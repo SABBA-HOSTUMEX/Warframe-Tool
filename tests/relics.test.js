@@ -48,3 +48,41 @@ test('沒確認是鋼韌之道的「(Extra)」表不標示', () => {
   r.frames[0].components[0].drops = [{ location: loc, type: 'Follie Chassis Blueprint', chance: 6 }];
   assert.deepEqual(plain(R.build(r).items[0].comps[0].drops), [[loc, 6]]);
 });
+
+/** 不在任何遺物裡的 Prime 武器（佩麗塔叛亂掉落）＋一把一般的 Prime 武器 */
+function primeRaw() {
+  const bp = (name, location) => ({ name, uniqueName: '/Lotus/Types/Recipes/Weapons/' + name, drops: [{ location, type: 'X', chance: 1 }] });
+  const perita = 'The Perita Rebellion, Rotation A';
+  return {
+    relics: [{ tier: 'Lith', relicName: 'A1', state: 'Intact', rewards: [{ itemName: 'Braton Prime Barrel', chance: 25.33 }] }],
+    tables: [
+      { missionRewards: {} }, { transientRewards: [] }, { keyRewards: [] }, { cetusBountyRewards: [] }, { deimosRewards: [] },
+    ],
+    frames: [],
+    weapons: [
+      {
+        category: 'Primary', name: 'Sagek Prime',
+        components: [{ ...bp('Barrel', perita), drops: [{ location: perita, type: 'Sagek Prime Barrel', chance: 20 }, { location: 'Lith A1 Relic (Intact)', type: 'Sagek Prime Barrel', chance: 1 }] }],
+      },
+      {
+        category: 'Primary', name: 'Braton Prime',
+        components: [{ ...bp('Barrel', ''), drops: [{ location: 'Lith A1 Relic (Intact)', type: 'Braton Prime Barrel', chance: 25.33 }] }],
+      },
+    ],
+  };
+}
+
+test('不在遺物裡的 Prime 部件改記任務掉落，並算成可獲取', () => {
+  const data = R.build(primeRaw());
+  const idx = R.index(data);
+  const sagek = idx.byName.get('Sagek Prime');
+  assert.deepEqual(plain(sagek.parts[0].drops), [['The Perita Rebellion, Rotation A', 20]]); // 遺物那筆不算
+  assert.equal(sagek.parts[0].full, undefined);
+  assert.equal(sagek.avail, true);
+});
+
+test('從遺物掉的 Prime 部件照舊記遺物全名，不記掉落地點', () => {
+  const braton = R.index(R.build(primeRaw())).byName.get('Braton Prime');
+  assert.equal(braton.parts[0].full, 'Braton Prime Barrel');
+  assert.equal(braton.parts[0].drops, undefined);
+});

@@ -8,7 +8,7 @@
   const API = 'https://api.warframestat.us/';
   const WEAPON_CATS = ['Primary', 'Secondary', 'Melee', 'Arch-Gun', 'Arch-Melee'];
   const DROP_KEEP = 12; // 原版部件只留機率最高的幾個掉落地點
-  const CACHE_KEY = 'wf.relicdata.v7'; // v7：Follie 的狩獵鋼韌之道掉落地點另外標示
+  const CACHE_KEY = 'wf.relicdata.v8'; // v8：不從遺物掉的 Prime 部件（Galariak／Sagek）改記任務掉落；v7：Follie 的狩獵鋼韌之道掉落地點另外標示
   const CACHE_TTL = 12 * 3600 * 1000;
 
   const STATES = ['Intact', 'Exceptional', 'Flawless', 'Radiant'];
@@ -101,10 +101,13 @@
       const comps = x.components.map((c) => {
         const n = c.itemCount || 1;
         if (!isRecipe(c)) return { name: c.name, n, res: 1 };
-        const drops = c.drops || [];
+        let drops = c.drops || [];
         if (prime) {
           const d = drops.find((e) => parts[e.type]);
-          return d ? { name: c.name, n, full: d.type } : { name: c.name, n };
+          if (d) return { name: c.name, n, full: d.type };
+          // 不在任何遺物裡的 Prime 部件（例如佩麗塔叛亂掉落的 Galariak／Sagek Prime）：改記任務掉落地點
+          drops = drops.filter((e) => !/ Relic\b/.test(e.location));
+          if (!drops.length) return { name: c.name, n };
         }
         const top = drops.slice().sort((a, b) => b.chance - a.chance).slice(0, DROP_KEEP);
         return { name: c.name, n, drops: top.map((d) => [loc(d), d.chance]), total: drops.length };
@@ -212,14 +215,14 @@
 
   /**
    * 整理成可顯示的資料：
-   * items  — 戰甲／武器，avail：Prime 要每個部件都至少有一個目前可獲取的遺物；原版一律視為可獲取
+   * items  — 戰甲／武器，avail：Prime 要每個部件都至少有一個目前可獲取的遺物（不從遺物掉的部件要有任務掉落）；原版一律視為可獲取
    * relics — 遺物，附上內容物
    */
   function index(data) {
     const items = data.items.map((it) => {
       const parts = it.comps.filter((c) => !c.res);
       const res = it.comps.filter((c) => c.res);
-      const avail = !it.prime || (parts.length > 0 && parts.every((c) => c.full && sources(data, c.full, 0, true).length > 0));
+      const avail = !it.prime || (parts.length > 0 && parts.every((c) => (c.full ? sources(data, c.full, 0, true).length > 0 : !!c.drops)));
       return { name: it.name, kind: it.kind, wt: it.wt || '', prime: it.prime, parts, res, avail, mk: it.mk || 0, bp: it.bp || 0, rd: it.rd || '' };
     });
     items.sort((a, b) => a.name.localeCompare(b.name));

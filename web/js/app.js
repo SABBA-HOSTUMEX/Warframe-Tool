@@ -401,14 +401,22 @@
       if (c.n > 1) name.append(el('small', { text: '× ' + c.n }));
       let src;
       if (c.full) src = relicSources(c.full);
-      else if (!prime) src = dropSources(c, acq);
+      else if (!prime || c.drops) src = dropSources(c, acq); // 原版，或不從遺物掉的 Prime 部件（任務掉落）
       else src = el('div', { class: 'none', text: '遺物資料裡沒有這個部件（可能只從 Prime Access 取得）' });
       return el('div', { class: 'part-row' }, name, src);
     }
 
+    // 不從遺物取得、改由佩麗塔叛亂掉落或跟羅瑟兌換的 Prime 武器。API 沒有商店資料，手動維護（官方 wiki 各武器頁）
+    const PERITA_PRIME = new Set(['Galariak Prime', 'Sagek Prime']);
+    const fromRelics = (it) => it.parts.some((c) => c.full);
+
     /** 原版的取得方式：巫妖武器、氏族研究（哪個實驗室、前置研究）與商店價格 */
     function acquisition(it) {
       const rows = [];
+      if (PERITA_PRIME.has(it.name)) {
+        rows.push(['任務掉落：佩麗塔叛亂，輪次 A', '要先完成《遠古和平》任務；各部件的掉落地點與機率見下方']);
+        rows.push(['羅瑟的商店（解剖聖堂的大教堂）', '用火核兌換藍圖：主藍圖 35、部件藍圖各 25，整套 85 火核；火核從墮落淵獄取得']);
+      }
       // Kuva／Tenet 武器：不是掉落也不是研究，是從巫妖／姐妹身上拿的
       if (/^Kuva /.test(it.name)) rows.push(['赤毒巫妖', '從赤毒巫妖身上獲得']);
       if (/^Tenet /.test(it.name)) rows.push(['Parvos 姐妹', '從 Parvos 姐妹身上獲得']);
@@ -437,7 +445,7 @@
         box.append(el('div', { class: 'mats' }, el('span', { class: 'muted', text: '製作素材：' }),
           ...it.res.map((r) => el('span', { class: 'chip', title: r.name, text: WFI18n.name(r.name) + ' × ' + r.n }))));
       }
-      const acq = prime ? null : acquisition(it);
+      const acq = prime && fromRelics(it) ? null : acquisition(it); // 從遺物取得的 Prime 不用顯示取得方式
       if (acq) box.append(acq);
       if (it.parts.length) it.parts.forEach((c) => box.append(partRow(c, !!acq)));
       else box.append(el('div', { class: 'empty', text: '沒有藍圖部件，只需要上面的素材。' }));
