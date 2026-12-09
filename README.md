@@ -1,6 +1,6 @@
 # Warframe 工具
 
-夜靈時鐘、裂縫入侵、遺物、取得方式、巫妖、賦能。網頁與 Windows exe 共用 `web/` 這一份程式。
+夜靈時鐘、裂縫入侵、遺物、取得方式、巫妖、賦能、Baro、我的（願望清單）。網頁與 Windows exe 共用 `web/` 這一份程式。
 
 ## 使用
 
@@ -42,12 +42,20 @@
 
 **賦能**：依裝備分類（戰甲、主武器、副武器、近戰、指揮官、增幅器、Zaw、Kitgun）列出全部賦能，顯示滿級效果與取得方式（掉落地點與機率、集團購買），可勾選已擁有、只顯示還沒有的、用名稱或效果搜尋。勾選紀錄存在瀏覽器裡。
 
+**Baro**：虛空商人的到站時間、地點與商品（官方世界狀態，網站版備援 warframestat）。商品裡有願望清單上的會標星，到站時提醒一次（網頁或 exe 要開著）。他不在時只顯示下次到站時間。
+
+**我的**：個人資料都在這，存在瀏覽器裡。
+- 願望清單：在遺物、取得方式、賦能、Baro 按星星加入。Prime 項目可勾已有的部件，只列還缺的，並標出能從哪些遺物拿到、現在有幾個該紀元的裂縫、Varzia 是否在賣；新一輪 Prime Resurgence 賣到願望上的 Prime 時提醒。取得方式頁籤可勾「已擁有」。
+- 待辦：每日（UTC 0:00，台灣 8:00）、每週（週一 UTC 0:00）、一次性；勾掉後到重置時間自動變回未完成。
+- 我的遺物：記每種遺物幾顆、精煉狀態，依手上的遺物與目前裂縫建議該開哪些。
+- 備份：匯出／匯入 JSON（含巫妖、賦能勾選與提醒設定），換裝置或網頁版與 exe 之間搬資料用。
+
 ## 資料
 
 - 遺物內容與掉落表：[drops.warframestat.us](https://github.com/WFCD/warframe-drop-data)（DE 官方掉落表的 JSON 版），快取 12 小時。
 - 繁體中文名稱：戰甲、武器、素材、Prime 部件、星球、任務取自 Warframe 官方 PublicExport 繁中資料（`web/js/names.js`，自動產生，勿手改）；任務類型、賞金、集團、敵人等官方資料沒有的部分手動維護在 `web/js/i18n.js`。沒收錄的名稱顯示英文原文，搜尋可用中文或英文。
 - 稀有度不用官方 `rarity` 欄位（它把 25.33% 標成 Uncommon），改用 Intact 機率判斷。
-- 「可獲取」＝遺物出現在任務／賞金／鑰匙掉落表。Varzia 限定販售不計入。
+- 「可獲取」＝遺物出現在任務／賞金／鑰匙掉落表。Varzia 限定販售不計入「可獲取」，但遺物頁籤的 Prime Resurgence 按鈕會列出現在 Varzia 賣的遺物（名單手動維護在 `web/js/resurgence.js` 的 `ROUNDS`，官方資料只有遺物包數量）。
 - 巫妖武器、幻紋、戰甲屬性對照都手動維護在 `web/js/lich.js`（`SERIES`、`PROGENITOR`）。新巫妖武器在對應系列加一行 `['英文名', 類別]`，中文名稱自動帶入；新戰甲加到 `PROGENITOR` 對應屬性。幻紋譯名取自官方 PublicExport，屬性對照取自 Warframe Wiki。
 - 裂縫入侵：官方世界狀態 `api.warframe.com/cdn/worldState.php` 沒有開放跨網域，exe 由主程式代抓，本機 `node serve.js` 內建同網域代理 `/api/worldstate`。Netlify 網站無法代理（官方會擋雲端伺服器的請求），直接用瀏覽器開 `index.html` 也沒有代理，這兩種情況會改用 api.warframestat.us；它停止更新時（裂縫全部過期），畫面會顯示「資料來源暫停更新」。節點、任務類型、陣營、獎勵的代碼對照表（`web/js/world-names.js`）由 `node scripts/gen_world.js` 從 [WFCD warframe-worldstate-data](https://github.com/WFCD/warframe-worldstate-data) 產生，遊戲新增節點時重跑一次即可。
 - 賦能資料（`web/js/arcanes-data.js`）由 `python scripts/gen_arcanes.py` 產生，只需 Python 標準函式庫：名稱與效果取自官方 PublicExport 繁中／英文，分類與掉落取自 [WFCD warframe-items](https://github.com/WFCD/warframe-items)。DE 推出新賦能時重跑一次即可。掉落地點沿用 `i18n.js` 的翻譯，沒收錄的顯示英文。

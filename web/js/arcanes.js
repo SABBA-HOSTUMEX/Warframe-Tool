@@ -91,7 +91,9 @@
             const on = !!owned[r[0]];
             const box = el('input', { type: 'checkbox', 'data-key': r[0], 'aria-label': r[1] + ' 已擁有' });
             box.checked = on;
+            const wished = g.WFWish && g.WFWish.has('arcane', r[0]);
             return el('article', { class: 'arc' + (on ? ' on' : '') },
+              g.WFWish ? el('button', { type: 'button', class: 'star arc-star' + (wished ? ' on' : ''), 'data-star': r[0], 'aria-pressed': String(!!wished), title: wished ? '從願望清單移除' : '加入願望清單', text: wished ? '★' : '☆' }) : null,
               el('label', { class: 'arc-head' },
                 box,
                 el('span', { class: 'lich-name' }, r[1], el('small', { text: r[0] })),
@@ -103,6 +105,15 @@
       if (!shown) root.append(el('p', { class: 'empty', text: q ? '找不到符合的賦能' : '這裡的賦能都有了' }));
     }
 
+    root.addEventListener('click', (e) => {
+      const star = e.target.closest('.star');
+      if (!star || !g.WFWish) return;
+      const on = g.WFWish.toggle('arcane', star.dataset.star);
+      star.classList.toggle('on', on);
+      star.setAttribute('aria-pressed', String(on));
+      star.textContent = on ? '★' : '☆';
+      star.title = on ? '從願望清單移除' : '加入願望清單';
+    });
     root.addEventListener('change', (e) => {
       const key = e.target.dataset && e.target.dataset.key;
       if (!key) return;

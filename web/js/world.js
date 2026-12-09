@@ -41,6 +41,7 @@
   const data = { fissures: [], invasions: [], ts: 0, failed: false, loading: false };
   let root = null;
   let timer = null;
+  const listeners = []; // 每次抓完資料就通知（「我的」頁用現有裂縫標出可跑的遺物）
 
   const watched = () => new Set(state.watch);
   const WATCH_SET = new Set(W.WATCH.flatMap((x) => x.keys.map((k) => k.key)));
@@ -105,6 +106,7 @@
     }
     data.loading = false;
     render();
+    listeners.forEach((f) => f());
   }
 
   function startPolling() {
@@ -302,5 +304,7 @@
     setInterval(tick, 1000);
   }
 
-  g.WFWorldTab = { mount, boot };
+  /** 目前的裂縫（沒抓過就是空的）；ensure() 確保背景有在抓 */
+  const snapshot = () => ({ fissures: data.fissures, ts: data.ts });
+  g.WFWorldTab = { mount, boot, snapshot, ensure: startPolling, listeners };
 })(window);

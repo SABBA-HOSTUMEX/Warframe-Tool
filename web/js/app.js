@@ -18,10 +18,12 @@
   }
 
   /* ───────────────────────── 分頁 ───────────────────────── */
-  const TABS = ['Cetus', 'World', 'Relics', 'Acquire', 'Lich', 'Arcanes'];
+  const TABS = ['Cetus', 'World', 'Relics', 'Acquire', 'Lich', 'Arcanes', 'Baro', 'Mine'];
   const tabs = TABS.map((k) => [$('tabBtn' + k), $('tab' + k)]);
   let lichMounted = false;
   let arcanesMounted = false;
+  let baroMounted = false;
+  let mine = null;
   function selectTab(key) {
     tabs.forEach(([btn, panel], i) => {
       btn.setAttribute('aria-selected', String(TABS[i] === key));
@@ -40,6 +42,16 @@
     resurgenceUi.show(key === 'Relics');
     if (key === 'Relics') WFResurgence.load(false);
     if (key === 'World') WFWorldTab.mount($('worldRoot'));
+    if (key === 'Baro') {
+      if (!baroMounted) { baroMounted = true; WFBaro.mount($('baroRoot')); }
+      WFBaro.load(false);
+    }
+    if (key === 'Mine') {
+      if (!mine) mine = WFMine.mount($('mineRoot'), mineOpts);
+      WFResurgence.load(false);
+      WFBaro.load(false);
+      mine.refresh();
+    }
     if (key === 'Lich' && !lichMounted) {
       lichMounted = true;
       WFLich.mount($('lichGroups'), $('lichOnlyMissing'), $('lichTotal'));
@@ -340,8 +352,10 @@
               r.rewards.some((w) => hit(w.full))))
           .map((r) => ({ kind: 'relic', name: r.name, ok: r.avail }));
       }
+      const missing = !!(ui.onlyMissing && ui.onlyMissing.checked);
+      const owned = WFPersonal.read(WFPersonal.K.owned, {});
       return idx.items
-        .filter((it) => it.prime === prime && it.kind === ui.cat.value && (!wt || it.wt === wt) && (!only || it.avail) && (!q || hit(it.name)))
+        .filter((it) => it.prime === prime && it.kind === ui.cat.value && (!wt || it.wt === wt) && (!only || it.avail) && (!q || hit(it.name)) && !(missing && owned[it.name]))
         .map((it) => ({ kind: 'item', name: it.name, ok: it.avail, rd: it.rd }))
         .sort(byDate());
     }
@@ -358,8 +372,14 @@
       const list = gridEntries();
       if (!list.length) return el('div', { class: 'empty', text: '找不到符合的項目。' });
       // 原版一律可獲取，不用標示；遺物與 Prime 標「可獲取／入庫中」
+      const owned = WFPersonal.read(WFPersonal.K.owned, {});
       const tiles = el('div', { class: 'tiles' + (isRelicCat() ? ' relic' : '') },
         ...list.map((e) => {
+          const own = e.kind === 'item' && owned[e.name];
+          if (own) {
+            return el('button', { type: 'button', class: 'tile own', title: e.name, 'data-kind': e.kind, 'data-name': e.name },
+              el('b', { text: WFI18n.name(e.name) }), el('small', { text: '已擁有' }));
+          }
           const sale = e.kind === 'relic' && !e.ok && WFResurgence.has(e.name); // 任務掉不到，但 Varzia 現在有賣
           return el('button', { type: 'button', class: 'tile ' + (sale ? 'sale' : e.ok ? 'ok' : 'off'), title: e.name + (e.rd ? '　' + e.rd : ''), 'data-kind': e.kind, 'data-name': e.name },
             el('b', { text: e.kind === 'relic' ? WFI18n.relic(e.name) : WFI18n.name(e.name) }),
@@ -450,8 +470,19 @@
           el('li', null, el('div', null, el('span', { text: head }), el('div', { class: 'where', text: note }))))));
     }
 
+    /** 詳細頁標題旁：加入願望清單的星星、已擁有勾選 */
+    function personalControls(name) {
+      const wished = WFWish.has('item', name);
+      const own = el('input', { type: 'checkbox', 'data-owned': name, 'aria-label': '我已擁有 ' + name });
+      own.checked = !!WFPersonal.read(WFPersonal.K.owned, {})[name];
+      return [
+        el('button', { type: 'button', class: 'star' + (wished ? ' on' : ''), 'data-star': name, 'aria-pressed': String(wished), title: wished ? '從願望清單移除' : '加入願望清單', text: wished ? '★' : '☆' }),
+        el('label', { class: 'check own' }, own, '已擁有')];
+    }
+
     function itemDetail(it) {
       const box = el('div', null, detailHead(WFI18n.name(it.name), it.avail, it.name + (it.rd ? '　引入 ' + it.rd : '')));
+      box.firstChild.append(...personalControls(it.name));
       if (it.res.length) {
         box.append(el('div', { class: 'mats' }, el('span', { class: 'muted', text: '製作素材：' }),
           ...it.res.map((r) => el('span', { class: 'chip', title: r.name, text: WFI18n.name(r.name) + ' × ' + r.n }))));
@@ -575,6 +606,15 @@
     }
 
     ui.results.addEventListener('click', (e) => {
+      const star = e.target.closest('.star');
+      if (star) {
+        const on = WFWish.toggle('item', star.dataset.star);
+        star.classList.toggle('on', on);
+        star.setAttribute('aria-pressed', String(on));
+        star.textContent = on ? '★' : '☆';
+        star.title = on ? '從願望清單移除' : '加入願望清單';
+        return;
+      }
       const tile = e.target.closest('.tile');
       const link = e.target.closest('.link');
       if (tile) {
@@ -595,6 +635,15 @@
         window.scrollTo(0, prev ? prev.scroll : gridScroll);
       }
     });
+
+    ui.results.addEventListener('change', (e) => {
+      const n = e.target.dataset && e.target.dataset.owned;
+      if (!n) return;
+      const owned = WFPersonal.read(WFPersonal.K.owned, {});
+      if (e.target.checked) owned[n] = true; else delete owned[n];
+      WFPersonal.write(WFPersonal.K.owned, owned);
+    });
+    if (ui.onlyMissing) ui.onlyMissing.addEventListener('change', () => toList());
 
     // 換類別／分類／搜尋／排序＝回到清單；精煉與「只顯示可獲取」留在目前畫面
     const toList = () => { detail = null; trail = []; render(); };
@@ -630,6 +679,20 @@
         render();
         window.scrollTo(0, 0);
       },
+      /** 直接打開某個戰甲／武器的詳細頁（「我的」頁用） */
+      showItem(name) {
+        const it = shared.index && shared.index.byName.get(name);
+        if (!it) return;
+        query = '';
+        if (activeBrowser === view) $('q').value = '';
+        ui.cat.value = it.kind;
+        if (ui.wt) ui.wt.value = '';
+        trail = [];
+        gridScroll = 0;
+        detail = { kind: 'item', name };
+        render();
+        window.scrollTo(0, 0);
+      },
       start() { if (!shared.data && !shared.busy) loadShared(false); },
       status,
       render,
@@ -645,6 +708,41 @@
   // 資料更新時，遺物格子上「Varzia 販售中」的標示也要重畫
   WFResurgence.state.listeners.push(() => browsers.relics.render());
   let activeBrowser = null;
+
+  /* 「我的」頁籤：願望清單等。遺物資料載入完、裂縫更新時，在那個頁籤時重畫 */
+  const mineOpts = {
+    getShared: () => shared,
+    ensureShared: () => { if (!shared.data && !shared.busy) loadShared(false); },
+    openItem(name) {
+      const it = shared.index && shared.index.byName.get(name);
+      if (!it) return;
+      selectTab(it.prime ? 'Relics' : 'Acquire');
+      (it.prime ? browsers.relics : browsers.acquire).showItem(name);
+    },
+    openRelic(name) { selectTab('Relics'); browsers.relics.showRelic(name); },
+  };
+  const mineVisible = () => !$('tabMine').hidden;
+  shared.views.push({ status() {}, render() { if (mine && mineVisible()) mine.render(); } });
+  WFWorldTab.listeners.push(() => { if (mine && mineVisible()) mine.render(); });
+  WFBaro.state.listeners.push(() => { if (mine && mineVisible()) mine.render(); });
+
+  // 新一輪 Resurgence 賣到願望清單上的 Prime 時提醒一次
+  WFResurgence.state.listeners.push((d) => {
+    if (mine && mineVisible()) mine.render();
+    if (!d || !d.active) return;
+    const wish = WFWish.entries().filter((e) => e.type === 'item' && (d.primes || []).some((p) => WFWish.matchesName(e.name, p)));
+    if (!wish.length) return;
+    const store = WFPersonal.read(WFPersonal.K.seen, {});
+    const key = String(d.start);
+    const done = store.resurgence || {};
+    const fresh = wish.filter((e) => !done[key + ':' + e.name]);
+    if (!fresh.length) return;
+    const next = {};
+    wish.forEach((e) => { next[key + ':' + e.name] = true; });
+    store.resurgence = next;
+    try { localStorage.setItem(WFPersonal.K.seen, JSON.stringify(store)); } catch (e) { /* ignore */ }
+    WFNotify.fire('Varzia 賣你想要的 Prime', fresh.map((e) => WFI18n.name(e.name)).join('、') + '（Prime Resurgence）');
+  });
   $('q').addEventListener('input', () => { if (activeBrowser) activeBrowser.setQuery($('q').value); });
 
   /* ───────────────────────── 啟動 ───────────────────────── */
@@ -654,6 +752,8 @@
     const v = localStorage.getItem('wf.tab') || '';
     startTab = /^\d$/.test(v) ? ['Cetus', 'Relics', 'Lich', 'Arcanes'][Number(v)] || 'Cetus' : v;
   } catch (e) { /* ignore */ }
+  WFBaro.boot(); // 有願望清單時，背景定時看 Baro 有沒有帶你想要的
+  if (WFWish.entries().length) WFResurgence.load(false); // 背景確認 Varzia 這輪有沒有願望上的 Prime
   WFWorldTab.boot(); // 有裂縫／入侵提醒時，不用打開那個頁籤也會在背景抓資料
   selectTab(TABS.includes(startTab) ? startTab : 'Cetus');
 

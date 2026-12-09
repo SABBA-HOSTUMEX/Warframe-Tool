@@ -506,3 +506,79 @@ input[type="number"]:focus-visible { outline: 2px solid var(--accent); outline-o
   .val-arrow, .val-legend { padding-left: 0; }
   .arc-eff, .arc-src, .arc-more summary { margin-left: 0; }
 }
+
+/* ── 個人功能：星星、已擁有、願望清單、待辦、遺物庫存、Baro ── */
+.tile.own { --c: var(--accent); opacity: .85; }
+.star {
+  background: none; border: 0; cursor: pointer; color: var(--muted); font-size: 22px; line-height: 1; padding: 2px 6px; border-radius: 6px;
+}
+.star:hover { color: var(--gold); }
+.star.on { color: var(--gold); text-shadow: 0 0 8px color-mix(in srgb, var(--gold) 55%, transparent); }
+.star:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.detail-head .check.own { margin-left: auto; font-size: 14px; }
+.arc { position: relative; }
+.arc .arc-head { padding-right: 34px; }
+.arc-star { position: absolute; top: 8px; right: 8px; }
+.badge.sale { --c: var(--gold); }
+
+.mine-sec { margin-bottom: 28px; }
+.mine-sec h3 { margin: 0 0 6px; font-size: 14px; }
+.wish {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+}
+.wish.st-owned { opacity: .7; }
+.wish.st-sale { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.wish-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wish-head b { font-size: 16px; }
+.wish-x {
+  margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 8px; border-radius: 6px;
+}
+.wish-x:hover { color: var(--danger); }
+.wish-parts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.wish-parts li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.wish-parts li.got { opacity: .55; }
+.wish-parts .check { min-width: 190px; }
+.wish-srcs { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.wish-src { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.wish-src small { font-size: 11px; color: var(--muted); }
+.wish-src.sale small { color: var(--gold); }
+.res-relic.vaulted { opacity: .5; }
+.wish-want { margin-bottom: 14px; }
+.wish-want-list, .inv-list, .inv-tips, .todo-list, .baro-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.wish-want-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.wish-tags { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.wish-for { flex: 1 1 200px; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.own { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.tag.open { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }
+.tag.sale { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+.baro-hit {
+  margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; color: #ffe9a6;
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 60%, var(--line));
+}
+.todo-list li, .inv-list li {
+  display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px;
+}
+.todo-list li.done span { text-decoration: line-through; color: var(--muted); }
+.todo-list .wish-x, .inv-list .inv-ctl { margin-left: auto; }
+.inv-list li.want { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.inv-ctl { display: inline-flex; align-items: center; gap: 8px; }
+.inv-tips li { color: var(--muted); font-size: 14px; }
+.inv-tips li.go { color: var(--text); }
+.inv-tips li b { color: var(--accent); }
+.preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.todo-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.todo-add input[type="text"] { flex: 1 1 220px; }
+.backup-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.baro-head h2 { margin: 0 0 6px; font-size: 18px; }
+.baro-when { margin: 0; color: var(--muted); }
+.baro-list li {
+  display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 12px 4px 6px;
+}
+.baro-list li.hit { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); }
+.baro-name { flex: 1; }
+.baro-cost { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .wish-parts .check { min-width: 0; flex: 1 1 100%; }
+  .detail-head .check.own { margin-left: 0; }
+}
