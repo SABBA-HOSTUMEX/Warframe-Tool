@@ -14,6 +14,7 @@ const FILES = [
   'js/research.js',
   'js/i18n.js',
   'js/relics.js',
+  'js/resurgence.js',
   'js/lich.js',
   'js/arcanes-data.js',
   'js/arcanes.js',

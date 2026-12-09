@@ -36,6 +36,9 @@
       $('q').placeholder = activeBrowser.placeholder;
       activeBrowser.start();
     }
+    // Prime Resurgence 發光框只在遺物頁籤出現，點進頁籤時順便更新（15 分鐘內不重抓）
+    resurgenceUi.show(key === 'Relics');
+    if (key === 'Relics') WFResurgence.load(false);
     if (key === 'World') WFWorldTab.mount($('worldRoot'));
     if (key === 'Lich' && !lichMounted) {
       lichMounted = true;
@@ -47,6 +50,9 @@
     }
   }
   tabs.forEach(([btn], i) => btn.addEventListener('click', () => selectTab(TABS[i])));
+
+  // 搜尋框旁發光的 Prime Resurgence 面板；點裡面的遺物就跳到那顆遺物的內容頁（browsers 建好後才有 showRelic）
+  const resurgenceUi = WFResurgence.mount($('resWrap'), (name) => browsers.relics.showRelic(name));
 
   /* ───────────────────────── 時間格式 ───────────────────────── */
   const hhmm = (t) => {
@@ -353,18 +359,23 @@
       if (!list.length) return el('div', { class: 'empty', text: '找不到符合的項目。' });
       // 原版一律可獲取，不用標示；遺物與 Prime 標「可獲取／入庫中」
       const tiles = el('div', { class: 'tiles' + (isRelicCat() ? ' relic' : '') },
-        ...list.map((e) => el('button', { type: 'button', class: 'tile ' + (e.ok ? 'ok' : 'off'), title: e.name + (e.rd ? '　' + e.rd : ''), 'data-kind': e.kind, 'data-name': e.name },
-          el('b', { text: e.kind === 'relic' ? WFI18n.relic(e.name) : WFI18n.name(e.name) }),
-          prime ? el('small', { text: e.ok ? '可獲取' : '入庫中' }) : null)));
+        ...list.map((e) => {
+          const sale = e.kind === 'relic' && !e.ok && WFResurgence.has(e.name); // 任務掉不到，但 Varzia 現在有賣
+          return el('button', { type: 'button', class: 'tile ' + (sale ? 'sale' : e.ok ? 'ok' : 'off'), title: e.name + (e.rd ? '　' + e.rd : ''), 'data-kind': e.kind, 'data-name': e.name },
+            el('b', { text: e.kind === 'relic' ? WFI18n.relic(e.name) : WFI18n.name(e.name) }),
+            prime ? el('small', { text: sale ? 'Varzia 販售中' : e.ok ? '可獲取' : '入庫中' }) : null);
+        }));
       return el('div', null, el('div', { class: 'muted count', text: '共 ' + list.length + ' 個，點選查看內容' }), tiles);
     }
 
     /* ── 詳細頁 ── */
-    function detailHead(title, ok, note) {
+    function detailHead(title, ok, note, sale) {
       return el('div', { class: 'detail-head' },
         el('button', { type: 'button', class: 'btn back', text: '← 返回' }),
         el('h2', { text: title }),
-        prime ? el('span', { class: 'badge ' + (ok ? 'ok' : 'off'), text: ok ? '可獲取' : '入庫中無法獲取' }) : null,
+        prime ? (sale
+          ? el('span', { class: 'badge sale', text: 'Varzia 販售中' })
+          : el('span', { class: 'badge ' + (ok ? 'ok' : 'off'), text: ok ? '可獲取' : '入庫中無法獲取' })) : null,
         note ? el('span', { class: 'muted', text: note }) : null);
     }
 
@@ -469,7 +480,9 @@
 
     function relicWhere(r) {
       if (!r.sources.length) {
-        return el('div', { class: 'none', text: '目前沒有任務或賞金會掉落這個遺物（入庫中）。可留意 Varzia 限時販售。' });
+        return el('div', { class: 'none', text: WFResurgence.has(r.name)
+          ? '目前沒有任務或賞金會掉落這個遺物（入庫中），但 Varzia（Prime Resurgence）現在有販售，用 Aya 購買。'
+          : '目前沒有任務或賞金會掉落這個遺物（入庫中）。可留意 Varzia 限時販售。' });
       }
       const all = groupSources(r.sources);
       const modes = [...new Set(all.map((g) => g.mode))].sort((a, b) => a.localeCompare(b, 'zh-TW'));
@@ -524,7 +537,7 @@
     function relicDetail(r) {
       const refine = refineNow();
       const rows = r.rewards.slice().sort((a, b) => a.rarity - b.rarity || b.chance[refine] - a.chance[refine]);
-      return el('div', null, detailHead(WFI18n.relic(r.name), r.avail, r.name),
+      return el('div', null, detailHead(WFI18n.relic(r.name), r.avail, r.name, !r.avail && WFResurgence.has(r.name)),
         el('div', { class: 'part-row' },
           el('div', { class: 'part-name' }, '內容物', el('small', { text: WFI18n.refine(WFRelics.STATES[refine]) + '的機率' }), refineRadios(refine)),
           el('ul', { class: 'rw' }, ...rows.map((w) =>
@@ -606,6 +619,17 @@
       placeholder,
       get query() { return query; },
       setQuery(q) { query = q; toList(); },
+      /** 直接打開某顆遺物的內容頁（Prime Resurgence 面板用）；搜尋字清掉，按返回回到遺物清單 */
+      showRelic(name) {
+        query = '';
+        if (activeBrowser === view) $('q').value = '';
+        ui.cat.value = 'relic';
+        trail = [];
+        gridScroll = 0;
+        detail = { kind: 'relic', name };
+        render();
+        window.scrollTo(0, 0);
+      },
       start() { if (!shared.data && !shared.busy) loadShared(false); },
       status,
       render,
@@ -618,6 +642,8 @@
     relics: createBrowser($('tabRelics'), 'prime', '輸入中文或英文名稱，例如 Mag Prime、古紀 A1、Forma'),
     acquire: createBrowser($('tabAcquire'), 'base', '輸入中文或英文名稱，例如 Mag、螺釘步槍'),
   };
+  // 資料更新時，遺物格子上「Varzia 販售中」的標示也要重畫
+  WFResurgence.state.listeners.push(() => browsers.relics.render());
   let activeBrowser = null;
   $('q').addEventListener('input', () => { if (activeBrowser) activeBrowser.setQuery($('q').value); });
 
