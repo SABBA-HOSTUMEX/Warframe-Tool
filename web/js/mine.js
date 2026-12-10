@@ -206,7 +206,7 @@
         return sec;
       }
       // 各紀元的建議：手上有幾顆、其中幾顆有願望的部件、現在有幾個該紀元的裂縫
-      const wantedMap = W.wantedRelics(W.entries(), ctx);
+      const wantedMap = W.wantedRelics(W.shownEntries(), ctx);
       const tips = Object.keys(TIER_ZH).map((tier) => {
         const mine = names.filter((n) => n.startsWith(tier + ' '));
         if (!mine.length) return null;
@@ -242,7 +242,7 @@
     /* ── 備份 ── */
     function backupSection() {
       const sec = el('section', { class: 'mine-sec' }, el('div', { class: 'list-head' }, el('h2', { text: '備份與搬家' })));
-      sec.append(el('p', { class: 'hint', text: '願望、待辦、遺物、已擁有，加上巫妖與賦能的勾選與提醒設定，都只存在這個瀏覽器裡（網頁版和 exe 分開、不跨裝置同步）。換裝置或想備份時，匯出成檔案，到另一邊匯入。' }),
+      sec.append(el('p', { class: 'hint', text: (W.visible ? '願望、' : '') + '待辦、遺物、已擁有，加上巫妖與賦能的勾選與提醒設定，都只存在這個瀏覽器裡（網頁版和 exe 分開、不跨裝置同步）。換裝置或想備份時，匯出成檔案，到另一邊匯入。' }),
         el('div', { class: 'backup-row' },
           el('button', { type: 'button', class: 'btn', 'data-act': 'export', text: '匯出備份' }),
           el('button', { type: 'button', class: 'btn', 'data-act': 'import', text: '匯入備份' }),
@@ -255,7 +255,7 @@
       const ctx = context();
       const active = root.contains(document.activeElement) ? document.activeElement : null;
       const keep = active && active.id ? { id: active.id, value: active.value } : null;
-      root.replaceChildren(wishSection(ctx), todoSection(), invSection(ctx), backupSection());
+      root.replaceChildren(...[W.visible ? wishSection(ctx) : null, todoSection(), invSection(ctx), backupSection()].filter(Boolean));
       if (keep) {
         const n = document.getElementById(keep.id);
         if (n) { n.value = keep.value; n.focus(); }

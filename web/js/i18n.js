@@ -94,6 +94,11 @@
     "Follie's Hunt": 'Follie 的狩獵',
     'Sanctuary Onslaught': '聖殿突襲',
     'The Perita Rebellion': '佩麗塔叛亂',
+    // 以下取官方 PublicExport 的任務類型譯名（突擊、探研會用到）
+    Assault: '強襲',
+    Hive: '清巢',
+    Hijack: '劫持',
+    'Legacyte Harvest': '傳承細胞收割',
     Normal: '一般',
     Hard: '鋼韌之道', // 渡域無盡的困難模式就是鋼韌之道（掉落表寫成 Hard）
   };

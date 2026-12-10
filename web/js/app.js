@@ -18,7 +18,7 @@
   }
 
   /* ───────────────────────── 分頁 ───────────────────────── */
-  const TABS = ['Cetus', 'World', 'Relics', 'Acquire', 'Lich', 'Arcanes', 'Baro', 'Mine'];
+  const TABS = ['Cetus', 'World', 'Tasks', 'Relics', 'Acquire', 'Lich', 'Arcanes', 'Baro', 'Mine'];
   const tabs = TABS.map((k) => [$('tabBtn' + k), $('tab' + k)]);
   let lichMounted = false;
   let arcanesMounted = false;
@@ -42,6 +42,7 @@
     resurgenceUi.show(key === 'Relics');
     if (key === 'Relics') WFResurgence.load(false);
     if (key === 'World') WFWorldTab.mount($('worldRoot'));
+    if (key === 'Tasks') WFTasksTab.mount($('tasksRoot'));
     if (key === 'Baro') {
       if (!baroMounted) { baroMounted = true; WFBaro.mount($('baroRoot')); }
       WFBaro.load(false);
@@ -476,8 +477,8 @@
       const own = el('input', { type: 'checkbox', 'data-owned': name, 'aria-label': '我已擁有 ' + name });
       own.checked = !!WFPersonal.read(WFPersonal.K.owned, {})[name];
       return [
-        el('button', { type: 'button', class: 'star' + (wished ? ' on' : ''), 'data-star': name, 'aria-pressed': String(wished), title: wished ? '從願望清單移除' : '加入願望清單', text: wished ? '★' : '☆' }),
-        el('label', { class: 'check own' }, own, '已擁有')];
+        WFWish.visible ? el('button', { type: 'button', class: 'star' + (wished ? ' on' : ''), 'data-star': name, 'aria-pressed': String(wished), title: wished ? '從願望清單移除' : '加入願望清單', text: wished ? '★' : '☆' }) : null,
+        el('label', { class: 'check own' }, own, '已擁有')].filter(Boolean);
     }
 
     function itemDetail(it) {
@@ -730,7 +731,7 @@
   WFResurgence.state.listeners.push((d) => {
     if (mine && mineVisible()) mine.render();
     if (!d || !d.active) return;
-    const wish = WFWish.entries().filter((e) => e.type === 'item' && (d.primes || []).some((p) => WFWish.matchesName(e.name, p)));
+    const wish = WFWish.shownEntries().filter((e) => e.type === 'item' && (d.primes || []).some((p) => WFWish.matchesName(e.name, p)));
     if (!wish.length) return;
     const store = WFPersonal.read(WFPersonal.K.seen, {});
     const key = String(d.start);
@@ -753,7 +754,7 @@
     startTab = /^\d$/.test(v) ? ['Cetus', 'Relics', 'Lich', 'Arcanes'][Number(v)] || 'Cetus' : v;
   } catch (e) { /* ignore */ }
   WFBaro.boot(); // 有願望清單時，背景定時看 Baro 有沒有帶你想要的
-  if (WFWish.entries().length) WFResurgence.load(false); // 背景確認 Varzia 這輪有沒有願望上的 Prime
+  if (WFWish.shownEntries().length) WFResurgence.load(false); // 背景確認 Varzia 這輪有沒有願望上的 Prime
   WFWorldTab.boot(); // 有裂縫／入侵提醒時，不用打開那個頁籤也會在背景抓資料
   selectTab(TABS.includes(startTab) ? startTab : 'Cetus');
 

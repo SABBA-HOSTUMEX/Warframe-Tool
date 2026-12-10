@@ -93,7 +93,7 @@
             box.checked = on;
             const wished = g.WFWish && g.WFWish.has('arcane', r[0]);
             return el('article', { class: 'arc' + (on ? ' on' : '') },
-              g.WFWish ? el('button', { type: 'button', class: 'star arc-star' + (wished ? ' on' : ''), 'data-star': r[0], 'aria-pressed': String(!!wished), title: wished ? '從願望清單移除' : '加入願望清單', text: wished ? '★' : '☆' }) : null,
+              g.WFWish && g.WFWish.visible ? el('button', { type: 'button', class: 'star arc-star' + (wished ? ' on' : ''), 'data-star': r[0], 'aria-pressed': String(!!wished), title: wished ? '從願望清單移除' : '加入願望清單', text: wished ? '★' : '☆' }) : null,
               el('label', { class: 'arc-head' },
                 box,
                 el('span', { class: 'lich-name' }, r[1], el('small', { text: r[0] })),

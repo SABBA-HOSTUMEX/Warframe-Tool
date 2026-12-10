@@ -5,6 +5,8 @@
   'use strict';
 
   const P = g.WFPersonal;
+  // 願望清單暫時隱藏：星星、清單、提醒都不出現；已存的資料保留。改回 true 就恢復
+  const visible = false;
   const keyOf = (type, name) => type + ':' + name;
 
   function all() { return P.read(P.K.wish, {}); }
@@ -15,6 +17,8 @@
     });
   }
   const has = (type, name) => keyOf(type, name) in all();
+  /** 畫面與提醒用的清單：隱藏時當作沒有願望 */
+  const shownEntries = () => (g.WFWish.visible ? entries() : []);
 
   function toggle(type, name) {
     const w = all();
@@ -118,5 +122,5 @@
     return [...wanted];
   }
 
-  g.WFWish = { keyOf, entries, has, toggle, setHave, itemStatus, wantedRelics, baroHits, resurgenceHits, matchesName };
+  g.WFWish = { visible, keyOf, entries, shownEntries, has, toggle, setHave, itemStatus, wantedRelics, baroHits, resurgenceHits, matchesName };
 })(window);

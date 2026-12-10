@@ -82,7 +82,7 @@
     if (!state.data || !state.data.here || !g.WFPersonal) return;
     const key = g.WFPersonal.K.seen;
     const store = g.WFPersonal.read(key, {});
-    const r = newHits(g.WFWish.entries(), state.data, store.baro);
+    const r = newHits(g.WFWish.shownEntries(), state.data, store.baro);
     store.baro = r.seen;
     try { localStorage.setItem(key, JSON.stringify(store)); } catch (e) { /* ignore */ }
     if (r.hits.length && g.WFNotify) {
@@ -116,7 +116,8 @@
 
     function render() {
       const d = state.data;
-      const list = g.WFWish ? g.WFWish.entries() : [];
+      const wishOn = !!(g.WFWish && g.WFWish.visible);
+      const list = g.WFWish ? g.WFWish.shownEntries() : [];
       const head = el('div', { class: 'card baro-head' });
       if (!d) {
         head.append(el('p', { class: 'muted', text: state.error ? '抓不到 Baro 的資料（請確認網路，稍後會自動重試）' : '載入中…' }));
@@ -141,13 +142,13 @@
         body.push(el('ul', { class: 'baro-list' }, ...rows.map((it) => {
           const wished = hitSet.has(it.item);
           const direct = g.WFWish.has('baro', it.item);
-          const star = el('button', { type: 'button', class: 'star' + (wished ? ' on' : ''), 'data-baro': it.item, 'aria-pressed': String(wished), title: wished && !direct ? '已在願望清單（' + zh(hitSet.get(it.item)) + '）' : '加入願望清單', text: wished ? '★' : '☆' });
+          const star = !wishOn ? null : el('button', { type: 'button', class: 'star' + (wished ? ' on' : ''), 'data-baro': it.item, 'aria-pressed': String(wished), title: wished && !direct ? '已在願望清單（' + zh(hitSet.get(it.item)) + '）' : '加入願望清單', text: wished ? '★' : '☆' });
           return el('li', { class: wished ? 'hit' : '' }, star,
             el('span', { class: 'baro-name', title: it.item, text: zh(it.item) }),
             el('span', { class: 'baro-cost', text: (it.ducats ? it.ducats + ' 杜卡德' : '') + (it.ducats && it.credits ? '＋' : '') + (it.credits ? (it.credits / 1000) + 'k 星幣' : '') }));
         })));
       } else {
-        body.push(el('p', { class: 'hint', text: '他到站後這裡會列出商品，願望清單上有的會標星並提醒你（網頁或 exe 要開著）。' }));
+        body.push(el('p', { class: 'hint', text: wishOn ? '他到站後這裡會列出商品，願望清單上有的會標星並提醒你（網頁或 exe 要開著）。' : '他到站後這裡會列出商品。' }));
       }
       body.push(el('p', { class: 'hint', text: '資料來源：官方世界狀態；網站版備援 warframestat。商品名稱沒有官方譯名的以英文顯示。' }));
       root.replaceChildren(...body);
@@ -170,7 +171,7 @@
   /** 啟動時呼叫：有願望清單就背景定時抓，Baro 到站才能提醒 */
   function boot() {
     const tick = async () => {
-      if (!g.WFWish || !g.WFWish.entries().length) return;
+      if (!g.WFWish || !g.WFWish.shownEntries().length) return;
       await load(false);
       notifyHits();
     };
