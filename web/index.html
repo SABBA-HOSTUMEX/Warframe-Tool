@@ -26,7 +26,7 @@
       <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖</button>
       <button class="tab" role="tab" id="tabBtnArcanes" aria-controls="tabArcanes" aria-selected="false">賦能</button>
       <button class="tab" role="tab" id="tabBtnBaro" aria-controls="tabBaro" aria-selected="false">Baro</button>
-      <button class="tab" role="tab" id="tabBtnMine" aria-controls="tabMine" aria-selected="false">我的</button>
+      <button class="tab" role="tab" id="tabBtnMine" aria-controls="tabMine" aria-selected="false" hidden>我的</button>
     </nav>
     <div class="top-search" id="topSearch" hidden>
       <input type="search" id="q" placeholder="輸入中文或英文名稱" autocomplete="off" aria-label="搜尋">
@@ -207,7 +207,7 @@
       <div id="baroRoot"></div>
     </section>
 
-    <!-- ───── 我的（願望清單、待辦、遺物庫存、備份） ───── -->
+    <!-- ───── 我的（願望清單、待辦、遺物庫存、備份）；暫時隱藏，拿掉上面頁籤按鈕的 hidden 即恢復 ───── -->
     <section id="tabMine" class="panel" role="tabpanel" hidden>
       <div id="mineRoot"></div>
     </section>

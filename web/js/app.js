@@ -756,7 +756,8 @@
   WFBaro.boot(); // 有願望清單時，背景定時看 Baro 有沒有帶你想要的
   if (WFWish.shownEntries().length) WFResurgence.load(false); // 背景確認 Varzia 這輪有沒有願望上的 Prime
   WFWorldTab.boot(); // 有裂縫／入侵提醒時，不用打開那個頁籤也會在背景抓資料
-  selectTab(TABS.includes(startTab) ? startTab : 'Cetus');
+  // 隱藏中的頁籤（按鈕有 hidden）即使是上次停留的，也回到第一頁
+  selectTab(TABS.includes(startTab) && !$('tabBtn' + startTab).hidden ? startTab : 'Cetus');
 
   // 網頁版：註冊 service worker（可離線開啟、可加到主畫面）。exe 是 file:// 不適用
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
