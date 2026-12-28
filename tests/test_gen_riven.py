@@ -93,6 +93,15 @@ class TypesTest(unittest.TestCase):
         self.assertEqual(melee, {('WeaponMeleeFactionDamageCorpus', 'WeaponMeleeFactionDamageGrineer', 'WeaponFactionDamageOrokin')})
 
 
+class UnchangedTest(unittest.TestCase):
+    def test_only_date_differs(self):
+        import gen_riven
+        new = {'types': {'rifle': {}}, 'weapons': {'Braton': 'rifle'}}
+        self.assertTrue(gen_riven.unchanged(new, dict(new, updated='2026-12-01')))
+        self.assertFalse(gen_riven.unchanged(new, {'types': {}, 'weapons': {}, 'updated': 'x'}))
+        self.assertFalse(gen_riven.unchanged(new, None))
+
+
 class WeaponsTest(unittest.TestCase):
     def test_weapon_types(self):
         import gen_riven

@@ -173,6 +173,19 @@ def weapon_types(weapons):
     return out
 
 
+def _read_old():
+    try:
+        text = OUT.read_text(encoding='utf-8')
+        return json.loads(text[text.index('{', text.index('WFRivenData')):text.rindex('}') + 1])
+    except (OSError, ValueError):
+        return None
+
+
+def unchanged(new, old):
+    """除了更新日期以外都一樣 → 不重寫檔案（排程才不會每天都 commit）"""
+    return bool(old) and {k: v for k, v in old.items() if k != 'updated'} == new
+
+
 def main():
     print('下載官方 ExportUpgrades…', file=sys.stderr)
     types = riven_types(wfexport.export('Upgrades', 'en'))
@@ -184,21 +197,15 @@ def main():
     except Exception as e:
         weapons = None
         print('  抓不到（%s），沿用舊檔的武器對照' % e, file=sys.stderr)
+    old = _read_old()
     if not weapons:
-        try:
-            text = OUT.read_text(encoding='utf-8')
-            weapons = json.loads(text[text.index('{', text.index('WFRivenData')):text.rindex('}') + 1])['weapons']
-        except (OSError, ValueError, KeyError):
+        if not old or not old.get('weapons'):
             raise SystemExit('沒有武器對照可用')
+        weapons = old['weapons']
     data = {'types': types, 'weapons': weapons}
-    body = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    try:
-        old = OUT.read_text(encoding='utf-8')
-        if body in old:
-            print('資料沒有變化，不更新檔案', file=sys.stderr)
-            return
-    except OSError:
-        pass
+    if unchanged(data, old):
+        print('資料沒有變化，不更新檔案', file=sys.stderr)
+        return
     data = dict(data, updated=datetime.now(timezone.utc).strftime('%Y-%m-%d'))
     OUT.write_text(
         '/* 自動產生，請勿手改。重新產生：python scripts/gen_riven.py（GitHub Actions 每天跑一次）\n'
