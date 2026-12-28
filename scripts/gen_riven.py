@@ -157,6 +157,15 @@ def riven_types(upgrades):
     return out
 
 
+def check_recipes(types, recipes=None):
+    """每條配方至少要在一種紫卡類型成立；官方改了詞條代碼時配方會悄悄失效，所以直接報錯"""
+    recipes = RECIPES if recipes is None else recipes
+    used = {(r['a'], r['b'], r['out']) for t in types.values() for r in t['recipes']}
+    for a, b, o in recipes:
+        if not any((x, y, z) in used for x in a for y in b for z in o):
+            raise SystemExit('拼接配方對不到任何紫卡類型：%s ＋ %s → %s（官方詞條代碼可能改了）' % (a[0], b[0], o[0]))
+
+
 def weapon_types(weapons):
     """武器 → 紫卡類型（主武器的霰彈槍用霰彈槍紫卡、其餘用步槍；Arch-Melee 與 Zaw 零件沒有）"""
     out = {}
@@ -191,6 +200,7 @@ def main():
     types = riven_types(wfexport.export('Upgrades', 'en'))
     if len(types) != len(TYPES):
         raise SystemExit('紫卡類型不齊：%s' % sorted(types))
+    check_recipes(types)
     print('下載 api.warframestat.us weapons（武器 → 紫卡類型）…', file=sys.stderr)
     try:
         weapons = weapon_types(json.loads(wfexport.get(WFSTAT)))

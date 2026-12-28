@@ -68,6 +68,21 @@ test('位置：中間值 0.5、上下限 0/1、超出範圍 ok=false；負面詞
   near(V.position(CC, 8, 3, 1, true, -neg).u, 0.5);
 });
 
+test('容許誤差依遊戲顯示的位數：陣營負面顯示 ×0.64、穿透顯示 +2.7 的下限卡不算超出範圍', () => {
+  // 3 正 1 負的陣營負面：下限 ×(1 − 0.45×1.2×0.75×0.9) = ×0.6355，遊戲顯示 ×0.64
+  assert.equal(V.position(CORPUS, 8, 3, 1, true, 0.64).ok, true);
+  const PT = { tag: 'WeaponPunctureDepthMod', base8: 2.7, unit: 'm', reverse: false };
+  // 3 正 1 負的穿透正面下限 2.7×1.2×0.9375×0.9 = 2.734，遊戲顯示 +2.7
+  assert.equal(V.position(PT, 8, 3, 1, false, 2.7).ok, true);
+  assert.equal(V.position(PT, 8, 3, 1, false, 2.5).ok, false);
+});
+
+test('陣營傷害正負欄位要對：正面要大於 ×1、負面要小於 ×1，打錯（例如 0.47）不能算出看似正常的位置', () => {
+  assert.equal(V.position(CORPUS, 8, 2, 0, false, 0.47).ok, false);
+  assert.equal(V.position(CORPUS, 8, 2, 1, true, 1.38).ok, false);
+  assert.equal(V.position(CORPUS, 8, 2, 0, false, 1 + 0.45 * 1.2 * 0.99).ok, true);
+});
+
 test('拼接：傷害＋多重射擊 → 弱點傷害，沿用較高的隨機值', () => {
   const dmgVal = 164.9997 * 1.2 * 0.99 * 0.95; // u = 0.25
   const msVal = 90 * 1.2 * 0.99 * 1.05; // u = 0.75

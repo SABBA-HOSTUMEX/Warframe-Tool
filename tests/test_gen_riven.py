@@ -93,6 +93,16 @@ class TypesTest(unittest.TestCase):
         self.assertEqual(melee, {('WeaponMeleeFactionDamageCorpus', 'WeaponMeleeFactionDamageGrineer', 'WeaponFactionDamageOrokin')})
 
 
+class RecipeCheckTest(unittest.TestCase):
+    def test_recipe_used_by_no_type_is_error(self):
+        """官方改了詞條代碼時，配方會悄悄失效（拼接詞條還可能被當成一般詞條）→ 要報錯"""
+        import gen_riven
+        types = {'rifle': {'recipes': [{'a': 'A', 'b': 'B', 'out': 'C'}]}}
+        with self.assertRaises(SystemExit):
+            gen_riven.check_recipes(types, [(['A'], ['B'], ['C']), (['X'], ['Y'], ['Z'])])
+        gen_riven.check_recipes(types, [(['A'], ['B'], ['C'])])
+
+
 class UnchangedTest(unittest.TestCase):
     def test_only_date_differs(self):
         import gen_riven

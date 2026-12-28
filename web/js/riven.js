@@ -9,7 +9,8 @@
   const DISPOSITION = 1.2; // Wiki：傾向已取消，所有武器固定 1.2
   const W_MIN = 0.9;
   const W_MAX = 1.1;
-  const TOLERANCE = 0.02; // 遊戲顯示會四捨五入，位置稍微超出 0～1 仍算正常
+  // 遊戲顯示會四捨五入：容許「顯示位數的一半」的誤差（陣營倍率顯示到小數第二位，其餘第一位）
+  const HALF_STEP = { x: 0.005, m: 0.05, '%': 0.05, s: 0.05, '': 0.05 };
 
   const L_TABLE = {
     '2/0': { pos: 0.99, neg: 0 },
@@ -42,9 +43,13 @@
   function position(stat, rank, nPos, nNeg, isNeg, x) {
     const v1 = baseV(stat, rank, nPos, nNeg, isNeg);
     if (v1 === null || !v1 || x === null || x === undefined || Number.isNaN(x)) return null;
-    const w = Math.abs(fromDisplay(stat, x)) / Math.abs(v1);
+    const v = fromDisplay(stat, x);
+    const w = Math.abs(v) / Math.abs(v1);
     const u = (w - W_MIN) / (W_MAX - W_MIN);
-    return { u, ok: u >= -TOLERANCE && u <= 1 + TOLERANCE };
+    const tol = (HALF_STEP[stat.unit] || 0.05) / (Math.abs(v1) * (W_MAX - W_MIN));
+    // 陣營傷害的倍率方向要對（正面 >×1、負面 <×1）：打成 0.47 這類錯誤不能用絕對值硬算
+    const signOk = stat.unit !== 'x' || Math.sign(v) === Math.sign(v1);
+    return { u, ok: signOk && u >= -tol && u <= 1 + tol };
   }
 
   const countOf = (lines) => ({ nPos: lines.filter((l) => !l.neg).length, nNeg: lines.filter((l) => l.neg).length });

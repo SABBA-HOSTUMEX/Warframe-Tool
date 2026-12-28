@@ -118,7 +118,7 @@
         sel.textContent = '';
         sel.append(el('option', { value: '', text: '（不選）' }));
         stats.filter((s) => (line.neg ? !s.spliced : !s.negOnly))
-          .forEach((s) => sel.append(el('option', { value: s.tag, text: s.zh + (s.spliced ? '（拼接）' : '') })));
+          .forEach((s) => sel.append(el('option', { value: s.tag, text: s.zh + '（' + s.en + '）' + (s.spliced ? '　拼接' : '') })));
         if (!t.stats.some((s) => s.tag === line.tag)) line.tag = '';
         sel.value = line.tag;
         val.value = line.value;
