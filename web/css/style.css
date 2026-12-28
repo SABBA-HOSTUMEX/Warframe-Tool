@@ -600,3 +600,25 @@ input[type="number"]:focus-visible { outline: 2px solid var(--accent); outline-o
   .wish-parts .check { min-width: 0; flex: 1 1 100%; }
   .detail-head .check.own { margin-left: 0; }
 }
+
+/* ───── 紫卡 ───── */
+.riven-bar { align-items: center; }
+.riven-bar input[type="search"] { flex: 1 1 240px; }
+.riven-lines { display: grid; gap: 8px; }
+.riven-line { display: grid; grid-template-columns: 3em minmax(0, 1fr) 11em; gap: 8px; align-items: center; }
+.riven-line select, .riven-line input { width: 100%; }
+.riven-sign { color: var(--ok); font-size: 13px; }
+.riven-line.neg .riven-sign { color: var(--danger); }
+.riven-out .card h3 { margin: 0 0 10px; font-size: 15px; }
+.riven-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.riven-table th, .riven-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.riven-table th { color: var(--muted); font-weight: normal; }
+.riven-table tr.neg td:first-child { color: var(--danger); }
+.riven-table .warn, .riven-out .warn { color: var(--danger); }
+.riven-bar-track { display: inline-block; width: 80px; height: 6px; border-radius: 3px; background: var(--line); vertical-align: middle; overflow: hidden; }
+.riven-bar-fill { display: block; height: 100%; background: var(--accent); }
+.riven-splices { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 14px; }
+@media (max-width: 560px) {
+  .riven-line { grid-template-columns: 3em minmax(0, 1fr); }
+  .riven-line input { grid-column: 2; }
+}

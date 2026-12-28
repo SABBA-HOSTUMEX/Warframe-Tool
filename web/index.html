@@ -25,6 +25,7 @@
       <button class="tab" role="tab" id="tabBtnAcquire" aria-controls="tabAcquire" aria-selected="false">取得方式</button>
       <button class="tab" role="tab" id="tabBtnLich" aria-controls="tabLich" aria-selected="false">巫妖</button>
       <button class="tab" role="tab" id="tabBtnArcanes" aria-controls="tabArcanes" aria-selected="false">賦能</button>
+      <button class="tab" role="tab" id="tabBtnRiven" aria-controls="tabRiven" aria-selected="false">紫卡</button>
       <button class="tab" role="tab" id="tabBtnBaro" aria-controls="tabBaro" aria-selected="false">Baro</button>
       <button class="tab" role="tab" id="tabBtnMine" aria-controls="tabMine" aria-selected="false" hidden>我的</button>
     </nav>
@@ -202,6 +203,11 @@
       <p class="hint">效果為滿級（5 級）數值。取得方式依機率由高到低排列，「購買／兌換」是向集團或商人用聲望、貨幣換取。紀錄只存在這個瀏覽器。</p>
     </section>
 
+    <!-- ───── 紫卡（Riven）計算 ───── -->
+    <section id="tabRiven" class="panel" role="tabpanel" hidden>
+      <div id="rivenRoot"></div>
+    </section>
+
     <!-- ───── Baro Ki'Teer（虛空商人） ───── -->
     <section id="tabBaro" class="panel" role="tabpanel" hidden>
       <div id="baroRoot"></div>
@@ -234,6 +240,8 @@
   <script src="js/lich.js"></script>
   <script src="js/arcanes-data.js"></script>
   <script src="js/arcanes.js"></script>
+  <script src="js/riven.js"></script>
+  <script src="js/riven-tab.js"></script>
   <script src="js/notify.js"></script>
   <script src="js/world-names.js"></script>
   <script src="js/world-parse.js"></script>
