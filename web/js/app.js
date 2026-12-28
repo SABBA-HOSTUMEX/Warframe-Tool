@@ -18,7 +18,7 @@
   }
 
   /* ───────────────────────── 分頁 ───────────────────────── */
-  const TABS = ['Cetus', 'World', 'Tasks', 'Relics', 'Acquire', 'Lich', 'Arcanes', 'Baro', 'Mine'];
+  const TABS = ['Cetus', 'World', 'Tasks', 'Relics', 'Acquire', 'Lich', 'Arcanes', 'Riven', 'Baro', 'Mine'];
   const tabs = TABS.map((k) => [$('tabBtn' + k), $('tab' + k)]);
   let lichMounted = false;
   let arcanesMounted = false;
@@ -53,6 +53,7 @@
       WFBaro.load(false);
       mine.refresh();
     }
+    if (key === 'Riven') WFRivenTab.mount($('rivenRoot')); // 第一次打開才載入資料（mount 內部只做一次）
     if (key === 'Lich' && !lichMounted) {
       lichMounted = true;
       WFLich.mount($('lichGroups'), $('lichOnlyMissing'), $('lichTotal'));

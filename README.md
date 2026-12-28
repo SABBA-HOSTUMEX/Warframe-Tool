@@ -1,6 +1,6 @@
 # Warframe 工具
 
-夜靈時鐘、裂縫入侵、每日每週、遺物、取得方式、巫妖、賦能、Baro。網頁與 Windows exe 共用 `web/` 這一份程式。
+夜靈時鐘、裂縫入侵、每日每週、遺物、取得方式、巫妖、賦能、紫卡、Baro。網頁與 Windows exe 共用 `web/` 這一份程式。
 
 ## 使用
 
@@ -44,6 +44,8 @@
 
 **賦能**：依裝備分類（戰甲、主武器、副武器、近戰、指揮官、增幅器、Zaw、Kitgun）列出全部賦能，顯示滿級效果與取得方式（掉落地點與機率、集團購買），可勾選已擁有、只顯示還沒有的、用名稱或效果搜尋。勾選紀錄存在瀏覽器裡。
 
+**紫卡**：選紫卡類型（或輸入武器名稱自動帶出）、等級與卡上的詞條（2～3 正面、0～1 負面），可填卡上的實際數值，顯示每個詞條在這個組合下的數值範圍、實際數值落在範圍的位置（0% 下限～100% 上限，超出範圍會提示），以及卡上能用拼接器（Update 44.1）拼接的組合、拼接後的詞條與數值（沿用被消耗兩詞條中較高的隨機值）。
+
 **Baro**：虛空商人的到站時間、地點與商品（官方世界狀態，網站版備援 warframestat）。他不在時只顯示下次到站時間。
 
 **我的**（頁籤目前暫時隱藏，拿掉 `web/index.html` 裡 `tabBtnMine` 的 `hidden` 即恢復）：個人資料都在這，存在瀏覽器裡。
@@ -55,6 +57,7 @@
 ## 資料
 
 - 遺物內容與掉落表：[drops.warframestat.us](https://github.com/WFCD/warframe-drop-data)（DE 官方掉落表的 JSON 版），快取 12 小時。
+- 紫卡資料（`web/js/riven-data.js`）由 `python scripts/gen_riven.py` 產生（只需 Python 標準函式庫）：各紫卡類型的詞條、基礎值與名稱前後綴取自官方 PublicExport（ExportUpgrades），武器 → 紫卡類型取自 api.warframestat.us；拼接配方與詞條中文名（以官方 Mod 說明的用字為準）手動維護在腳本裡，依 Warframe Wiki「Riven Mods」。計算公式在 `web/js/riven.js`（傾向已取消，所有武器固定 1.2）。官方調整紫卡數值或新增詞條時重跑一次即可；腳本的測試：`python -m unittest discover -s tests -p "test_*.py"`。
 - 繁體中文名稱：戰甲、武器、素材、Prime 部件、星球、任務取自 Warframe 官方 PublicExport 繁中資料（`web/js/names.js`，自動產生，勿手改）；任務類型、賞金、集團、敵人等官方資料沒有的部分手動維護在 `web/js/i18n.js`。沒收錄的名稱顯示英文原文，搜尋可用中文或英文。
 - 稀有度不用官方 `rarity` 欄位（它把 25.33% 標成 Uncommon），改用 Intact 機率判斷。
 - 「可獲取」＝遺物出現在任務／賞金／鑰匙掉落表。Varzia 限定販售不計入「可獲取」，但遺物頁籤的 Prime Resurgence 按鈕會列出現在 Varzia 賣的遺物（名單手動維護在 `web/js/resurgence.js` 的 `ROUNDS`，官方資料只有遺物包數量）。
