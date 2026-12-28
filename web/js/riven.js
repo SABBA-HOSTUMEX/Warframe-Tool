@@ -83,5 +83,38 @@
     return out;
   }
 
-  g.WFRiven = { DISPOSITION, L, range, position, toDisplay, fromDisplay, splices, countOf };
+  /** 由紫卡名稱反推正面詞條 → 可能的組合 [[tag, ...], ...]（對不上回傳 []）。
+   * 名稱＝[字首-]字首＋字尾，例如 Critatis、Visi-critatis；前面帶武器名稱時只看最後一段。負面詞條不在名稱裡。 */
+  function parseName(typeData, name) {
+    const word = String(name || '').trim().split(/\s+/).pop().toLowerCase();
+    const parts = word.split('-');
+    if (!word || parts.length > 2) return [];
+    const stats = typeData.stats.filter((s) => s.prefix && s.suffix);
+    const byPrefix = (p) => stats.filter((s) => s.prefix === p);
+    const last = parts[parts.length - 1];
+    const groups = parts.slice(0, -1).map(byPrefix); // 連字號前的每段都是一個字首
+    const tails = [];
+    for (const a of stats) {
+      if (!last.startsWith(a.prefix)) continue;
+      for (const b of stats) if (a.prefix + b.suffix === last) tails.push([a, b]);
+    }
+    const out = new Map();
+    const pick = (i, chosen) => {
+      if (i === groups.length) {
+        for (const [a, b] of tails) {
+          const all = chosen.concat([a, b]);
+          if (new Set(all.map((s) => s.tag)).size !== all.length) continue;
+          if (all.filter((s) => s.spliced).length > 1) continue;
+          const tags = all.map((s) => s.tag);
+          out.set(tags.slice().sort().join('|'), tags);
+        }
+        return;
+      }
+      groups[i].forEach((s) => pick(i + 1, chosen.concat([s])));
+    };
+    pick(0, []);
+    return [...out.values()];
+  }
+
+  g.WFRiven = { DISPOSITION, L, range, position, toDisplay, fromDisplay, splices, countOf, parseName };
 })(window);

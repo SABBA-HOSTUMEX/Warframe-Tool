@@ -604,6 +604,10 @@ input[type="number"]:focus-visible { outline: 2px solid var(--accent); outline-o
 /* ───── 紫卡 ───── */
 .riven-bar { align-items: center; }
 .riven-bar input[type="search"] { flex: 1 1 240px; }
+.riven-name-msg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+.riven-name-msg p { margin: 0; flex-basis: 100%; }
+.riven-name-pick { font: inherit; font-size: 14px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.riven-name-pick:hover { border-color: var(--accent); }
 .riven-lines { display: grid; gap: 8px; }
 .riven-line { display: grid; grid-template-columns: 3em minmax(0, 1fr) 11em; gap: 8px; align-items: center; }
 .riven-line select, .riven-line input { width: 100%; }

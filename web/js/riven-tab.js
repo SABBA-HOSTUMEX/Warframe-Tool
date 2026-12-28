@@ -94,7 +94,10 @@
     const weaponIn = el('input', { type: 'search', list: 'rivenWeapons', placeholder: '或輸入武器名稱自動帶出類型', 'aria-label': '武器', autocomplete: 'off' });
     const rankSel = el('select', { 'aria-label': '紫卡等級' },
       ...[8, 7, 6, 5, 4, 3, 2, 1, 0].map((r) => el('option', { value: String(r), text: r + ' 級' + (r === 8 ? '（滿級）' : '') })));
-    root.append(el('div', { class: 'card filters riven-bar' }, typeSel, weaponIn, weaponList, rankSel));
+    const nameIn = el('input', { type: 'search', placeholder: '紫卡名稱（例如 Critaata、Rubico Visi-critatis）自動帶出正面詞條', 'aria-label': '紫卡名稱', autocomplete: 'off' });
+    const nameMsg = el('div', { class: 'riven-name-msg' });
+    root.append(el('div', { class: 'card filters riven-bar' }, typeSel, weaponIn, weaponList, rankSel, nameIn));
+    root.append(nameMsg);
 
     // ── 詞條輸入
     const rowEls = state.lines.map((line, i) => {
@@ -108,7 +111,7 @@
     const out = el('div', { class: 'riven-out' });
     root.append(out);
     root.append(el('p', { class: 'hint', text: '數值公式依 Warframe Wiki：基礎值 ×（等級＋1）／9 × 1.2（傾向已取消，所有武器相同）× 正負詞條組合倍率 × 隨機 0.9～1.1。' +
-      '「位置」0% 是下限、100% 是上限。陣營傷害請輸入倍率（例如 1.45）。拼接後正負詞條數不變，拼接詞條以佔一個正面位置計算；拼接詞條沿用被消耗兩詞條中較高的隨機值。' }));
+      '紫卡名稱只包含正面詞條，負面詞條和數值仍需自己輸入。「位置」0% 是下限、100% 是上限。陣營傷害請輸入倍率（例如 1.45）。拼接後正負詞條數不變，拼接詞條以佔一個正面位置計算；拼接詞條沿用被消耗兩詞條中較高的隨機值。' }));
 
     function fillOptions() {
       const t = data.types[state.type];
@@ -189,6 +192,41 @@
         fillOptions();
         render();
       }
+    });
+    // 紫卡名稱 → 正面詞條（名稱前可帶武器名稱，會一併帶出類型）
+    const statName = (tag) => { const s = data.types[state.type].stats.find((x) => x.tag === tag); return s ? s.zh : tag; };
+    function applyTags(tags) {
+      state.lines.filter((l) => !l.neg).forEach((line, i) => {
+        const tag = tags[i] || '';
+        if (line.tag !== tag) { line.tag = tag; line.value = ''; }
+      });
+      nameMsg.textContent = '';
+      fillOptions();
+      render();
+    }
+    nameIn.addEventListener('change', () => {
+      const q = nameIn.value.trim();
+      nameMsg.textContent = '';
+      if (!q) return;
+      const rest = q.split(/\s+/).slice(0, -1).join(' ');
+      const en = rest && (weaponName[rest] || weaponName[rest.toLowerCase()]);
+      if (en && data.types[data.weapons[en]]) {
+        state.type = data.weapons[en];
+        typeSel.value = state.type;
+        weaponIn.value = '';
+      }
+      const found = R.parseName(data.types[state.type], q);
+      if (found.length === 1) { applyTags(found[0]); return; }
+      if (!found.length) {
+        nameMsg.append(el('p', { class: 'warn', text: '名稱對不上' + data.types[state.type].label + ' 紫卡的詞條，請確認紫卡類型和名稱（英文名稱，例如 Critaata）。' }));
+        return;
+      }
+      nameMsg.append(el('p', { class: 'muted', text: '這個名稱有幾種可能，請選一個：' }),
+        ...found.map((tags) => {
+          const b = el('button', { type: 'button', class: 'riven-name-pick', text: tags.map(statName).join(' ＋ ') });
+          b.addEventListener('click', () => applyTags(tags));
+          return b;
+        }));
     });
     fillOptions();
     render();

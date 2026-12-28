@@ -118,3 +118,43 @@ test('拼接：卡上已經有拼接詞條就不能再拼', () => {
   ], 8);
   assert.equal(s.length, 0);
 });
+
+// ── 由紫卡名稱反推正面詞條
+const A = (tag, prefix, suffix, extra) => Object.assign({ tag, prefix, suffix }, extra);
+const NAMED = {
+  stats: [
+    A('CC', 'crita', 'cron'), A('CD', 'acri', 'tis'), A('DMG', 'visi', 'ata'), A('MS', 'sati', 'can'),
+    A('AE', 'parci', 'pia', { spliced: true }), A('HR', 'parci', 'pia', { spliced: true }),
+    A('WP', 'eni', 'vo', { spliced: true }), A('NEG', '', '', { negOnly: true }),
+  ],
+  recipes: [],
+};
+const names = (s) => plain(V.parseName(NAMED, s)).map((c) => c.slice().sort().join('+')).sort();
+
+test('名稱：兩個詞條＝字首＋字尾（Critatis → 暴擊率＋暴擊傷害）', () => {
+  assert.deepEqual(names('Critatis'), ['CC+CD']);
+});
+
+test('名稱：三個詞條用連字號（Visi-critatis），大小寫不拘', () => {
+  assert.deepEqual(names('visi-CRITATIS'), ['CC+CD+DMG']);
+});
+
+test('名稱：前面帶武器名稱時只看最後一段', () => {
+  assert.deepEqual(names('Rubico Prime  Critaata'), ['CC+DMG']);
+});
+
+test('名稱：共用字首字尾的詞條列出所有可能', () => {
+  assert.deepEqual(names('Critapia'), ['AE+CC', 'CC+HR']);
+});
+
+test('名稱：同一個詞條不會出現兩次、拼接詞條最多一個', () => {
+  assert.deepEqual(names('Crita-critacron'), []);
+  assert.deepEqual(names('Parci-enivo'), []);
+});
+
+test('名稱：對不上任何詞條、只有一段、或超過三個詞條時回傳空陣列', () => {
+  assert.deepEqual(names('Foobar'), []);
+  assert.deepEqual(names('Crita'), []);
+  assert.deepEqual(names('Visi-sati-critatis'), []);
+  assert.deepEqual(names(''), []);
+});
